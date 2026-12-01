@@ -13,7 +13,7 @@ This process was copied from DesignCraft and renamed. User-facing names say
 |---|---|
 | Display name `GridCraft`, binaries `gridcraft` + `gridcraft-cli` | every script and workflow |
 | Bundle / app id `ai.storyteller.gridcraft` | `packaging/macos/Info.plist.in`, `packaging/linux/*`, flatpak manifest |
-| WiX UpgradeCode `5511327B-F305-41BE-92D0-EB84944E7C4D` (fixed forever) | `packaging/windows/gridcraft.wxs` |
+| WiX UpgradeCode `666FA027-A964-4973-9523-D753705AA635` (fixed forever) | `packaging/windows/gridcraft.wxs` |
 | File types `.xlsx` `.xlsm` `.xlsb` `.ods` `.csv` `.tsv` | Info.plist (`CFBundleDocumentTypes`), WiX (ProgIds/OpenWithProgids), `.desktop` `MimeType=`, `ai.storyteller.gridcraft.mime.xml`, metainfo |
 | Web app dir `apps/gridcraft-web` | `packaging/web/package.sh` |
 | App colour `#1f9d55` (ink `#147a40`), **proposed** | `assets/app-icon/README.md`, metainfo `<branding>` |
@@ -121,7 +121,7 @@ is GUI, `gridcraft-cli.exe` console), signs both executables, builds the MSI wit
 the MSI, and zips a portable build.
 
 - `gridcraft.wxs`: a dual-scope package (per-user by default into
-  `%LOCALAPPDATA%\Programs\ArtCraft\GridCraft`, per-machine into `Program Files\ArtCraft\GridCraft` (`Program Files (x86)` for the 32-bit build),
+  `%LOCALAPPDATA%\Programs\MozaffCells\GridCraft`, per-machine into `Program Files\MozaffCells\GridCraft` (`Program Files (x86)` for the 32-bit build),
   see `packaging/windows/INSTALLATION.md`), advertised Start Menu shortcut, App
   Paths (Win+R `gridcraft`). File types: ProgIds `GridCraft.Workbook` (`.xlsx`, `.xlsm`) and
   `GridCraft.TextData` (`.csv`, `.tsv`), listed under each extension's `OpenWithProgids` and
@@ -209,16 +209,16 @@ shows a `::warning::`. Never store these as org- or repo-level Actions secrets (
 
 | Secret | Used for |
 |---|---|
-| `APPLE_CERTIFICATE` | single-line base64 `.p12`: "Developer ID Application: Learning Machines LLC (DJ6XS33FX8)" |
+| `APPLE_CERTIFICATE` | single-line base64 `.p12`: "Developer ID Application: Soheil Mozaffari (REPLACE_WITH_YOUR_VALUE)" |
 | `APPLE_CERTIFICATE_PASSWORD` | password for that `.p12` |
 | `KEYCHAIN_PASSWORD` | password for the temporary CI keychain (random if unset) |
 | `APPLE_ID` | Apple ID used by `notarytool` |
 | `APPLE_PASSWORD` | app-specific password for that Apple ID |
-| `APPLE_TEAM_ID` | `DJ6XS33FX8` |
+| `APPLE_TEAM_ID` | `REPLACE_WITH_YOUR_VALUE` |
 | `WINDOWS_CERTIFICATE`, `WINDOWS_CERTIFICATE_PASSWORD` | `.pfx` signing (unused by storytold; Azure is used) |
 | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` | service principal for Azure Trusted Signing |
-| `AZURE_SIGNING_ENDPOINT` | `https://eus.codesigning.azure.net` |
-| `AZURE_SIGNING_ACCOUNT`, `AZURE_CERT_PROFILE` | `LearningMachinesInc`, `learningmachines` |
+| `AZURE_SIGNING_ENDPOINT` | `https://REPLACE_WITH_YOUR_AZURE_ENDPOINT` |
+| `AZURE_SIGNING_ACCOUNT`, `AZURE_CERT_PROFILE` | `REPLACE_WITH_YOUR_AZURE_ACCOUNT`, `REPLACE_WITH_YOUR_AZURE_PROFILE` |
 
 `GITHUB_TOKEN` creates the release; only the final job gets `contents: write`.
 

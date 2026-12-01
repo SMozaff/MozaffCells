@@ -24,5 +24,5 @@ jobs:
     with:
       app-name: gridcraft
       app-dir: GridCraft
-      install-relative-path: Programs/ArtCraft/GridCraft
+      install-relative-path: Programs/MozaffCells/GridCraft
       install-scope: perUser

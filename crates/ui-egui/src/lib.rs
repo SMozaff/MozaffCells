@@ -27,7 +27,6 @@ mod combo_menu;
 pub mod control;
 pub mod control_ui;
 mod craft_fonts_policy;
-pub mod credits;
 pub mod dialogs;
 pub mod dnd;
 #[cfg(not(target_arch = "wasm32"))]

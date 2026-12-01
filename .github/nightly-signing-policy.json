@@ -90,13 +90,13 @@
     "windows-x86_64": {
       "unsigned_artifact_name": "nightly-unsigned-windows-x86_64",
       "trust": {
-        "publisher_subject": "CN=Learning Machines Inc, O=Learning Machines Inc, L=Atlanta, S=Georgia, C=US"
+        "publisher_subject": "CN=Soheil Mozaffari, O=Soheil Mozaffari, C=IR"
       }
     },
     "linux-x86_64": {
       "unsigned_artifact_name": "nightly-unsigned-linux-x86_64",
       "trust": {
-        "fingerprint": "2B76741B414AAD6CD33E631213A005C0B9D7C3ED"
+        "fingerprint": "REPLACE_WITH_YOUR_FINGERPRINT"
       },
       "package_formats": [
         "appimage",
@@ -110,7 +110,7 @@
     "macos-aarch64": {
       "unsigned_artifact_name": "nightly-unsigned-macos-aarch64",
       "trust": {
-        "apple_team_id": "DJ6XS33FX8"
+        "apple_team_id": "REPLACE_WITH_YOUR_VALUE"
       }
     }
   }
