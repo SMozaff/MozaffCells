@@ -1,5 +1,5 @@
-//! GridCraft's nightly profile specification and control-directory boundary, backed by
-//! `craft-nightly`. Every stable place a GridCraft build keeps user state or installs is fenced off
+//! MozaffCells's nightly profile specification and control-directory boundary, backed by
+//! `craft-nightly`. Every stable place a MozaffCells build keeps user state or installs is fenced off
 //! so the two channels can never share a file.
 
 use std::ffi::OsString;
@@ -12,13 +12,13 @@ pub const CONTROL_DIR: &str = "Control";
 
 const PROFILE_FOLDERS: [&str; 2] = [CONTROL_DIR, "logs"];
 
-/// Returns GridCraft's `craft-nightly` isolation specification, preserving every stable data,
+/// Returns MozaffCells's `craft-nightly` isolation specification, preserving every stable data,
 /// token, Flatpak, and installer boundary.
 pub fn app_spec() -> AppProfileSpec {
     AppProfileSpec {
         app_id: "gridcraft",
-        display_name: "GridCraft",
-        stable_dir_names: &["gridcraft", "GridCraft"],
+        display_name: "MozaffCells",
+        stable_dir_names: &["gridcraft", "MozaffCells"],
         stable_package_id: gridcraft_ui_egui::channel::APP_ID,
         nightly_package_id: gridcraft_ui_egui::channel::NIGHTLY_PACKAGE_ID,
         profile_root_env: None,
@@ -47,14 +47,14 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         // (`install-policy.wxi`).
         let mut roots = Vec::new();
         if let Some(local) = non_empty_abs(&env, "LOCALAPPDATA") {
-            roots.push(local.join("Programs").join("MozaffCells").join("GridCraft"));
+            roots.push(local.join("Programs").join("MozaffCells").join("MozaffCells"));
         }
         if let Some(profile) = non_empty_abs(&env, "USERPROFILE") {
             roots.push(profile.join(".gridcraft"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(&env, key) {
-                roots.push(base.join("MozaffCells").join("GridCraft"));
+                roots.push(base.join("MozaffCells").join("MozaffCells"));
             }
         }
         roots
@@ -65,19 +65,19 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         let mut roots: Vec<PathBuf> = ["/usr/bin/gridcraft", "/usr/local/bin/gridcraft", "/opt/gridcraft"].into_iter().map(PathBuf::from).collect();
         // The stable Flatpak keeps its data in its own per-app folder.
         if let Some(home) = non_empty_abs(&env, "HOME") {
-            roots.push(home.join(".var/app/ai.storyteller.gridcraft"));
+            roots.push(home.join(".var/app/io.github.smozaff.mozaffcells"));
         }
         roots
     }
 
     #[cfg(target_os = "macos")]
     {
-        let mut roots = vec![PathBuf::from("/Applications/GridCraft.app")];
+        let mut roots = vec![PathBuf::from("/Applications/MozaffCells.app")];
         if let Some(home) = non_empty_abs(&env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/ai.storyteller.gridcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.gridcraft.savedState"));
-            roots.push(home.join("Applications/GridCraft.app"));
+            roots.push(library.join("Preferences/io.github.smozaff.mozaffcells.plist"));
+            roots.push(library.join("Saved Application State/io.github.smozaff.mozaffcells.savedState"));
+            roots.push(home.join("Applications/MozaffCells.app"));
         }
         roots
     }
@@ -198,8 +198,8 @@ mod tests {
     fn app_spec_preserves_gridcraft_identifiers_and_folder_entries() {
         let spec = app_spec();
         assert_eq!(spec.app_id, "gridcraft");
-        assert_eq!(spec.display_name, "GridCraft");
-        assert_eq!(spec.stable_dir_names, &["gridcraft", "GridCraft"]);
+        assert_eq!(spec.display_name, "MozaffCells");
+        assert_eq!(spec.stable_dir_names, &["gridcraft", "MozaffCells"]);
         assert_eq!(spec.stable_package_id, gridcraft_ui_egui::channel::APP_ID);
         assert_eq!(spec.nightly_package_id, gridcraft_ui_egui::channel::NIGHTLY_PACKAGE_ID);
         assert_eq!(spec.profile_root_env, None);
@@ -226,23 +226,23 @@ mod tests {
 
         #[cfg(target_os = "windows")]
         {
-            assert!(roots.contains(&local.join("Programs").join("MozaffCells").join("GridCraft")));
+            assert!(roots.contains(&local.join("Programs").join("MozaffCells").join("MozaffCells")));
             assert!(roots.contains(&home.join(".gridcraft")));
-            assert!(roots.contains(&program_files.join("MozaffCells").join("GridCraft")));
+            assert!(roots.contains(&program_files.join("MozaffCells").join("MozaffCells")));
         }
         #[cfg(all(unix, not(target_os = "macos")))]
         {
             assert!(roots.contains(&PathBuf::from("/usr/bin/gridcraft")));
             assert!(roots.contains(&PathBuf::from("/usr/local/bin/gridcraft")));
             assert!(roots.contains(&PathBuf::from("/opt/gridcraft")));
-            assert!(roots.contains(&home.join(".var/app/ai.storyteller.gridcraft")));
+            assert!(roots.contains(&home.join(".var/app/io.github.smozaff.mozaffcells")));
         }
         #[cfg(target_os = "macos")]
         {
-            assert!(roots.contains(&home.join("Library/Preferences/ai.storyteller.gridcraft.plist")));
-            assert!(roots.contains(&home.join("Library/Saved Application State/ai.storyteller.gridcraft.savedState")));
-            assert!(roots.contains(&home.join("Applications/GridCraft.app")));
-            assert!(roots.contains(&PathBuf::from("/Applications/GridCraft.app")));
+            assert!(roots.contains(&home.join("Library/Preferences/io.github.smozaff.mozaffcells.plist")));
+            assert!(roots.contains(&home.join("Library/Saved Application State/io.github.smozaff.mozaffcells.savedState")));
+            assert!(roots.contains(&home.join("Applications/MozaffCells.app")));
+            assert!(roots.contains(&PathBuf::from("/Applications/MozaffCells.app")));
         }
         let _ = (&local, &program_files);
     }

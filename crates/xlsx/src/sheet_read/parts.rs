@@ -114,16 +114,16 @@ fn filter_op(s: Option<&str>) -> &'static str {
     }
 }
 
-const GC_FILTER_EXT_URI: &str = "{D7C4E9A1-2943-4B8E-9A11-6F8B2C4D5E01}";
+const MC_FILTER_EXT_URI: &str = "{D7C4E9A1-2943-4B8E-9A11-6F8B2C4D5E01}";
 
-/// Parses an `<autoFilter>` element into model criteria, restoring any GridCraft checklist identity extension.
+/// Parses an `<autoFilter>` element into model criteria, restoring any MozaffCells checklist identity extension.
 pub fn read_autofilter(cx: &mut Ctx<'_>, e: &El) -> Option<AutoFilter> {
     let range = e.attr("ref").and_then(RangeRef::parse)?;
     let mut ext_identities: HashMap<u32, Vec<String>> = HashMap::new();
     for col_el in e
         .kids("extLst")
         .flat_map(|ext_lst| ext_lst.kids("ext"))
-        .filter(|ext| ext.attr("uri") == Some(GC_FILTER_EXT_URI))
+        .filter(|ext| ext.attr("uri") == Some(MC_FILTER_EXT_URI))
         .filter_map(|ext| ext.child("identities"))
         .flat_map(|ids| ids.kids("col"))
     {

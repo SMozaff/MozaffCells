@@ -79,7 +79,7 @@ fn typing_filters_the_list_to_entries_with_a_matching_word() {
     assert!(shown(&h, "Boston - United States of America"));
     assert!(shown(&h, "Los Angeles - United States of America"));
     assert!(!shown(&h, "London - United Kingdom"), "'United St' narrows to the United States");
-    if let Ok(path) = std::env::var("GRIDCRAFT_LIST_SEARCH_SCREENSHOT") {
+    if let Ok(path) = std::env::var("MOZAFFCELLS_LIST_SEARCH_SCREENSHOT") {
         key(&mut h, Key::ArrowDown, Modifiers::NONE);
         h.render().unwrap().save(path).unwrap();
     }

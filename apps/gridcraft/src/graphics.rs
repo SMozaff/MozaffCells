@@ -21,7 +21,7 @@ use eframe::{
 
 /// wgpu compiles its indirect-call validation compute shaders inside `request_device`. On Intel
 /// Macs (Iris 5100 in a Mac mini 2014) Metal's compiler aborts on them ("Compiler encountered an
-/// internal error"), the device is lost and eframe exits before the window opens. GridCraft issues
+/// internal error"), the device is lost and eframe exits before the window opens. MozaffCells issues
 /// no indirect draws or dispatches, so Intel Macs skip them; every other GPU keeps wgpu's default.
 /// Same as WordCraft (storytold/wordcraft#2652) and PhotoCraft (storytold/PhotoCraft#3171).
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -93,7 +93,7 @@ pub fn fallback_backends(backend_override: Option<Backends>, first: Backends) ->
 /// The DirectX 12 shader compiler: `env_choice` (normally `Dx12Compiler::from_env()`, i.e.
 /// `WGPU_DX12_COMPILER`, for troubleshooting) or else FXC.
 ///
-/// wgpu's default (`Auto`) loads the first `dxcompiler.dll` on the DLL search path. GridCraft ships
+/// wgpu's default (`Auto`) loads the first `dxcompiler.dll` on the DLL search path. MozaffCells ships
 /// none, so that is another program's copy (a Windows SDK, an Edge or WebView folder, anything on
 /// `PATH`). Without a matching `dxil.dll` beside it, DXC prints "DXIL signing library not found",
 /// wgpu treats that warning as a compile error, its internal compute pipelines fail, the device is
@@ -199,7 +199,7 @@ mod tests {
     #[test]
     fn the_environment_turns_indirect_validation_back_on() {
         const NAME: &str = "graphics::tests::the_environment_turns_indirect_validation_back_on";
-        if std::env::var_os("GRIDCRAFT_INDIRECT_VALIDATION_CHILD").is_some() {
+        if std::env::var_os("MOZAFFCELLS_INDIRECT_VALIDATION_CHILD").is_some() {
             let mut options = NativeOptions::default();
             configure_indirect_validation(&mut options, true);
             assert!(instance_flags(&options).contains(InstanceFlags::VALIDATION_INDIRECT_CALL));
@@ -208,7 +208,7 @@ mod tests {
         let exe = std::env::current_exe().unwrap();
         let out = std::process::Command::new(exe)
             .args(["--exact", NAME, "--test-threads=1"])
-            .env("GRIDCRAFT_INDIRECT_VALIDATION_CHILD", "1")
+            .env("MOZAFFCELLS_INDIRECT_VALIDATION_CHILD", "1")
             .env("WGPU_VALIDATION_INDIRECT_CALL", "1")
             .output()
             .unwrap();

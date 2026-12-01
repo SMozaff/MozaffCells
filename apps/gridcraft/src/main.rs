@@ -1,8 +1,8 @@
-//! GridCraft desktop app.
+//! MozaffCells desktop app.
 //!
 //! Usage: `gridcraft [--control <port> [--control-token <token>]] [--sample <name>] [files…]`
 //!
-//! `--control <port>` (or `GRIDCRAFT_CONTROL_PORT`) starts a localhost JSON-lines control
+//! `--control <port>` (or `MOZAFFCELLS_CONTROL_PORT`) starts a localhost JSON-lines control
 //! server: `{"id":1,"method":"ui.inspect","params":{}}` → `{"id":1,"ok":true,"result":…}`.
 //! The first line of each connection must carry the token (`docs/control-protocol.md`).
 //! See `gridcraft_ui_egui::control` and `docs/control-protocol.md` for the methods.
@@ -56,7 +56,7 @@ impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         #[cfg(target_os = "macos")]
         {
-            if self.menu.is_none() && std::env::var_os("GRIDCRAFT_NO_NATIVE_MENU").is_none() {
+            if self.menu.is_none() && std::env::var_os("MOZAFFCELLS_NO_NATIVE_MENU").is_none() {
                 self.menu = Some(native_menu::NativeMenu::install(ctx));
             }
             if let Some(m) = &mut self.menu {
@@ -114,10 +114,10 @@ fn config_dir() -> Option<std::path::PathBuf> {
     app_dirs::config_dir()
 }
 
-/// Runs without preferences (`GRIDCRAFT_NO_PREFS`, agents' test runs) neither read nor write
+/// Runs without preferences (`MOZAFFCELLS_NO_PREFS`, agents' test runs) neither read nor write
 /// them, and keep no log file.
 fn prefs_enabled() -> bool {
-    std::env::var_os("GRIDCRAFT_NO_PREFS").is_none()
+    std::env::var_os("MOZAFFCELLS_NO_PREFS").is_none()
 }
 
 /// Where the log files live: `logs` in the settings folder, next to `ui.json` (see `logging`).
@@ -256,7 +256,7 @@ fn icon() -> Option<egui::IconData> {
     #[cfg(target_os = "macos")]
     let bytes = include_bytes!("../../../assets/app-icon/gridcraft-macos-512.png");
     #[cfg(not(target_os = "macos"))]
-    let bytes = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.gridcraft.png");
+    let bytes = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/io.github.smozaff.mozaffcells.png");
     let img = image::load_from_memory(bytes).ok()?.to_rgba8();
     Some(egui::IconData { width: img.width(), height: img.height(), rgba: img.into_raw() })
 }
@@ -271,7 +271,7 @@ fn initialize_nightly_process_identity() -> Result<(), process_identity::Identit
 /// Whether a refusal may also open a native message box. Standard error always carries the reason;
 /// this only adds a box where one renders without the app's event loop. Never on macOS: rfd's alert
 /// there needs the AppKit run loop this start has not reached, so a refused nightly launch hung in
-/// an invisible modal instead of exiting (GridCraft Mac smoke, 2026-11-26).
+/// an invisible modal instead of exiting (MozaffCells Mac smoke, 2026-11-26).
 fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, macos: bool) -> bool {
     build_flavor::needs_native_error(flavor, desktop_session) && !macos
 }
@@ -280,18 +280,18 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 /// app's event loop (Windows, X11/Wayland), and on standard error always. A headless form (`--version`
 /// on a runner) never gets here: the version query is answered before this and before any profile work.
 fn report_launch_profile_error(error: &str) {
-    eprintln!("GridCraft launch profile: {error}");
+    eprintln!("MozaffCells launch profile: {error}");
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_process_identity() {
-            eprintln!("GridCraft launch profile: {error}");
+            eprintln!("MozaffCells launch profile: {error}");
             return;
         }
         #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
         let _ = rfd::MessageDialog::new()
-            .set_title("GridCraft Nightly")
+            .set_title("MozaffCells Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -309,7 +309,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
     // Linux build, and `--version` must still work when HOME / LOCALAPPDATA is unset).
     if nightly_build && build_flavor::version_query(&argv) {
         use std::io::Write as _;
-        let version = build_flavor::version(build_flavor::COMPILED, env!("GRIDCRAFT_BUILT_VERSION"));
+        let version = build_flavor::version(build_flavor::COMPILED, env!("MOZAFFCELLS_BUILT_VERSION"));
         let _ = writeln!(std::io::stdout(), "{} {version}", gridcraft_ui_egui::channel::name_for(gridcraft_ui_egui::channel::Channel::Stable));
         return None;
     }
@@ -323,7 +323,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
     // `craft_nightly::prepare_launch` performs no filesystem preparation and installs no profile.
     if nightly_build && launch.is_version_query() {
         use std::io::Write as _;
-        let version = build_flavor::version(build_flavor::COMPILED, env!("GRIDCRAFT_BUILT_VERSION"));
+        let version = build_flavor::version(build_flavor::COMPILED, env!("MOZAFFCELLS_BUILT_VERSION"));
         let _ = writeln!(std::io::stdout(), "{} {version}", gridcraft_ui_egui::channel::name_for(gridcraft_ui_egui::channel::Channel::Stable));
         return None;
     }
@@ -333,7 +333,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
     }
     let channel =
         if launch.profile.is_nightly() { gridcraft_ui_egui::channel::Channel::NightlyV1 } else { gridcraft_ui_egui::channel::Channel::Stable };
-    if let Err(error) = gridcraft_ui_egui::channel::select(channel, env!("GRIDCRAFT_BUILT_VERSION")) {
+    if let Err(error) = gridcraft_ui_egui::channel::select(channel, env!("MOZAFFCELLS_BUILT_VERSION")) {
         report_launch_profile_error(&error);
         std::process::exit(2);
     }
@@ -439,24 +439,24 @@ fn main() -> eframe::Result<()> {
         && let Some(done) = craft_update::self_update::finish(&gridcraft_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>())
     {
         if let Err(e) = done {
-            eprintln!("GridCraft update helper failed: {e}");
+            eprintln!("MozaffCells update helper failed: {e}");
             std::process::exit(1);
         }
         return Ok(());
     }
     // Before `--` only: everything after it is a file, even one named `--version`.
     if arguments.iter().take_while(|a| *a != "--").any(|a| a == "--version" || a == "-V") {
-        println!("GridCraft {}", gridcraft_ui_egui::channel::version());
+        println!("MozaffCells {}", gridcraft_ui_egui::channel::version());
         return Ok(());
     }
     // The control channel is a stable-only service: a nightly window owns no port, writes no
-    // token and never inherits the stable app's `GRIDCRAFT_CONTROL_PORT`/`GRIDCRAFT_CONTROL_TOKEN`.
+    // token and never inherits the stable app's `MOZAFFCELLS_CONTROL_PORT`/`MOZAFFCELLS_CONTROL_TOKEN`.
     if nightly_control_refused(nightly, &args) {
-        eprintln!("GridCraft Nightly: the control channel is not part of the nightly channel");
+        eprintln!("MozaffCells Nightly: the control channel is not part of the nightly channel");
         std::process::exit(2);
     }
-    let control_port: Option<u16> = (!nightly).then(|| std::env::var("GRIDCRAFT_CONTROL_PORT").ok().and_then(|p| p.parse().ok())).flatten();
-    let control_token: Option<String> = (!nightly).then(|| std::env::var("GRIDCRAFT_CONTROL_TOKEN").ok()).flatten();
+    let control_port: Option<u16> = (!nightly).then(|| std::env::var("MOZAFFCELLS_CONTROL_PORT").ok().and_then(|p| p.parse().ok())).flatten();
+    let control_token: Option<String> = (!nightly).then(|| std::env::var("MOZAFFCELLS_CONTROL_TOKEN").ok()).flatten();
     let parsed = desktop_args(&args, control_port, control_token);
     let (control_port, control_token, sample, files) = (parsed.control_port, parsed.control_token, parsed.sample, parsed.files);
     // The log file lives in the settings folder, next to the preferences; opened after the
@@ -499,20 +499,20 @@ fn main() -> eframe::Result<()> {
     // clean quit.
     let session_watch = std::sync::Arc::new(std::sync::Mutex::new(None));
     let mut nightly_notice_shown = false;
-    match nightly_session::Session::begin_with_health(launch_profile::current().root(), env!("GRIDCRAFT_BUILT_VERSION")) {
+    match nightly_session::Session::begin_with_health(launch_profile::current().root(), env!("MOZAFFCELLS_BUILT_VERSION")) {
         Ok((watch, unavailable)) => {
             if let Some(watch) = &watch
                 && watch.previous_unclean()
             {
                 app.notice = Some(gridcraft_ui_egui::Notice {
-                    text: "The last GridCraft Nightly session did not finish cleanly. Your saved workbooks are as you left them; only unsaved changes are affected.".into(),
+                    text: "The last MozaffCells Nightly session did not finish cleanly. Your saved workbooks are as you left them; only unsaved changes are affected.".into(),
                     kind: gridcraft_ui_egui::NoticeKind::Warning,
                     action: None,
                 });
                 nightly_notice_shown = true;
             }
             if unavailable {
-                log::warn!("this window shares a GridCraft Nightly profile another window owns; its exit is not recorded");
+                log::warn!("this window shares a MozaffCells Nightly profile another window owns; its exit is not recorded");
             }
             *session_watch.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = watch;
         }
@@ -525,8 +525,8 @@ fn main() -> eframe::Result<()> {
         app.open_path(f);
     }
     // Linux/BSD: Excel's layout — no window-manager title bar above ours; our title bar carries the
-    // window controls. `GRIDCRAFT_SYSTEM_TITLEBAR=1` keeps the system frame.
-    app.window_controls = cfg!(not(any(target_os = "macos", target_os = "windows"))) && std::env::var_os("GRIDCRAFT_SYSTEM_TITLEBAR").is_none();
+    // window controls. `MOZAFFCELLS_SYSTEM_TITLEBAR=1` keeps the system frame.
+    app.window_controls = cfg!(not(any(target_os = "macos", target_os = "windows"))) && std::env::var_os("MOZAFFCELLS_SYSTEM_TITLEBAR").is_none();
     // The window carries its channel's name and OS app id: a nightly window is never mistaken for
     // the stable one by a dock, a window manager rule or the taskbar (Windows AUMID above). A
     // Flatpak package carries its own id instead, which is what its .desktop file and portal name.
@@ -638,8 +638,8 @@ mod packaging_tests {
         v
     }
 
-    /// macOS Open With (`CFBundleDocumentTypes`) offers GridCraft for the same files as Windows
-    /// Open with, and GridCraft opens each of them. #321 added `.xlsb` and `.ods` on Windows and
+    /// macOS Open With (`CFBundleDocumentTypes`) offers MozaffCells for the same files as Windows
+    /// Open with, and MozaffCells opens each of them. #321 added `.xlsb` and `.ods` on Windows and
     /// Linux only.
     #[test]
     fn macos_and_windows_offer_the_same_file_types() {
@@ -650,7 +650,7 @@ mod packaging_tests {
         assert!(mac.iter().any(|e| e == "xlsx"), "Info.plist.in extensions not found: {mac:?}");
         assert_eq!(mac, win);
         for ext in &mac {
-            assert!(FileKind::from_path(&format!("book.{ext}")).is_some(), "GridCraft doesn't open .{ext}");
+            assert!(FileKind::from_path(&format!("book.{ext}")).is_some(), "MozaffCells doesn't open .{ext}");
         }
     }
 }

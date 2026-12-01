@@ -83,14 +83,14 @@ fn restored_mode_drops_the_group_and_special_bits_when_the_group_is_lost() {
 #[test]
 fn fresh_save_drops_group_and_other_write_under_a_permissive_umask() {
     use std::os::unix::fs::PermissionsExt;
-    if std::env::var_os("GRIDCRAFT_UMASK_CHILD").is_none() {
+    if std::env::var_os("MOZAFFCELLS_UMASK_CHILD").is_none() {
         // Re-run this test in a child shell whose umask is 0002.
         let exe = std::env::current_exe().unwrap();
         let status = std::process::Command::new("sh")
             .arg("-c")
             .arg("umask 0002 && exec \"$0\" --exact io::tests::fresh_save_drops_group_and_other_write_under_a_permissive_umask")
             .arg(exe)
-            .env("GRIDCRAFT_UMASK_CHILD", "1")
+            .env("MOZAFFCELLS_UMASK_CHILD", "1")
             .status()
             .unwrap();
         assert!(status.success());
@@ -707,7 +707,7 @@ fn delimited_exports_preserve_general_precision_and_explicit_number_formats() {
 
 /// A number shown as General is written as `&` converts it (15 significant digits), whatever
 /// colour, sections or literals the format adds, and in a Text cell. Excel writes the cell
-/// display (`1.24412E+11`, `0.333333333`); GridCraft keeps the digits so part codes survive
+/// display (`1.24412E+11`, `0.333333333`); MozaffCells keeps the digits so part codes survive
 /// (integers below 1e16 keep all their digits, and nothing gets an exponent; see the test above).
 #[test]
 fn delimited_exports_write_general_numbers_as_text_converts_them() {
@@ -828,7 +828,7 @@ fn content_wins_over_a_mismatched_extension() {
 }
 
 /// #2871: opening an XLSX reads Google Sheets' `IFERROR(__xludf.DUMMYFUNCTION("…"),cached)`
-/// wrapper as the formula inside when GridCraft calculates every function it calls (including
+/// wrapper as the formula inside when MozaffCells calculates every function it calls (including
 /// the evaluator's own, such as ROW), and keeps the wrapper, and so the cached value, for a
 /// Google-only function.
 #[test]
@@ -1103,7 +1103,7 @@ fn the_merge_index_holds_a_bounded_number_of_cells() {
 
 #[test]
 fn json_without_sheets_keeps_its_text_defaults() -> std::result::Result<(), Box<dyn std::error::Error>> {
-    // Saved and opened as GridCraft JSON, with the sheet list emptied in between: the reset to a
+    // Saved and opened as MozaffCells JSON, with the sheet list emptied in between: the reset to a
     // new workbook carries the text defaults across with the macros.
     let mut saved = Workbook::new();
     saved.text_defaults.asian = gridcraft_model::ScriptDefault {

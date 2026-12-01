@@ -97,7 +97,7 @@ fn switching_filter_columns_keeps_another_windows_pending_choices() {
         .unwrap();
     session.execute("data.filter", json!({"range": "A1:B4"})).unwrap();
     session.execute("selection.set", json!({"cell": "B1"})).unwrap();
-    let image = std::env::var("GRIDCRAFT_FILTER_WINDOW_SNAPSHOT").ok();
+    let image = std::env::var("MOZAFFCELLS_FILTER_WINDOW_SNAPSHOT").ok();
     let builder = common::builder().with_os(egui::os::OperatingSystem::Windows).with_size(egui::vec2(1200.0, 800.0));
     let builder = if image.is_some() { builder.wgpu() } else { builder };
     let mut h = common::harness_with(builder, common::app(session), 4);
@@ -144,7 +144,7 @@ fn a_form_button_window_switch_keeps_the_incoming_filter_edits() {
         .unwrap();
     session.execute("data.filter", json!({"range": "A1:B4"})).unwrap();
     let button = session.execute("insert.button", json!({"at": "E12", "text": "Other window"})).unwrap()["control"].as_u64().unwrap() as u32;
-    let image = std::env::var("GRIDCRAFT_FILTER_BUTTON_WINDOW_SNAPSHOT").ok();
+    let image = std::env::var("MOZAFFCELLS_FILTER_BUTTON_WINDOW_SNAPSHOT").ok();
     let builder = common::builder().with_os(egui::os::OperatingSystem::Windows).with_size(egui::vec2(1200.0, 800.0));
     let builder = if image.is_some() { builder.wgpu() } else { builder };
     let mut h = common::harness_with(builder, common::app(session), 4);
@@ -309,7 +309,7 @@ fn dropdown_can_change_and_clear_a_column_while_another_filter_stays_active() {
         session.execute("data.filterBy", json!({"column": "A", "values": ["East"]})).unwrap();
         session.execute("data.filterBy", json!({"column": "B", "values": ["Alpha"]})).unwrap();
         session.execute("selection.set", json!({"cell": "B1"})).unwrap();
-        let screenshot = std::env::var("GRIDCRAFT_CASCADING_SNAPSHOT").ok().filter(|_| !table);
+        let screenshot = std::env::var("MOZAFFCELLS_CASCADING_SNAPSHOT").ok().filter(|_| !table);
         let mut h = if screenshot.is_some() {
             common::harness_with(
                 common::builder().with_os(egui::os::OperatingSystem::Windows).with_size(egui::vec2(1200.0, 800.0)).wgpu(),

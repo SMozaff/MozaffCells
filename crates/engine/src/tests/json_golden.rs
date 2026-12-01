@@ -2,7 +2,7 @@
 //! `crates/engine/tests/golden` were written before the format moved to `craft-gridcraft-format`
 //! (storytold/craft-libs). Saving the same workbook must give the same bytes, and opening a
 //! golden file and saving it again must give it back.
-//! `GRIDCRAFT_BLESS_GOLDEN=1` rewrites them. Only do that for a deliberate format change.
+//! `MOZAFFCELLS_BLESS_GOLDEN=1` rewrites them. Only do that for a deliberate format change.
 
 use std::path::PathBuf;
 
@@ -17,7 +17,7 @@ fn golden(name: &str) -> PathBuf {
 
 fn check(name: &str, actual: &[u8]) {
     let path = golden(name);
-    if std::env::var_os("GRIDCRAFT_BLESS_GOLDEN").is_some() {
+    if std::env::var_os("MOZAFFCELLS_BLESS_GOLDEN").is_some() {
         std::fs::write(&path, actual).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         return;
     }

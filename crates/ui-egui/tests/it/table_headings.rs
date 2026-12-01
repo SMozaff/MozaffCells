@@ -144,7 +144,7 @@ fn the_button_in_a_replaced_heading_opens_that_columns_filter_menu() {
     let scroll = sh.row_top(10) as f32;
     h.state_mut().view_mut().unwrap().scroll.y = scroll;
     h.run_steps(2);
-    if let Ok(path) = std::env::var("GRIDCRAFT_TABLE_HEADINGS_SCREENSHOT") {
+    if let Ok(path) = std::env::var("MOZAFFCELLS_TABLE_HEADINGS_SCREENSHOT") {
         h.render().unwrap().save(path).unwrap();
     }
     let app = h.state();

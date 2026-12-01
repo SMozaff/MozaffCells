@@ -4,7 +4,7 @@ function Assert([bool] $Value, [string] $Message) { if (-not $Value) { throw $Me
 $spec = Get-NightlyArchiveSpec '0.23.1-nightly.20261120.17.1.gabcdef012345' 'x64'
 Assert ($spec.Archive -eq 'gridcraft-0.23.1-nightly.20261120.17.1.gabcdef012345-windows-x86_64-nightly.zip') 'wrong nightly artifact name'
 Assert ($spec.Executables.Count -eq 1 -and $spec.Executables[0] -eq 'gridcraft.exe') 'nightly must not ship the unqualified CLI'
-Assert ($spec.AppId -eq 'ai.storyteller.gridcraft.nightly-v1') 'nightly identity is not distinct'
+Assert ($spec.AppId -eq 'io.github.smozaff.mozaffcells.nightly-v1') 'nightly identity is not distinct'
 foreach ($arch in @('x86', 'arm64')) {
   $refused = $false
   try { Get-NightlyArchiveSpec '0.23.1' $arch | Out-Null } catch { $refused = $true }
@@ -15,8 +15,8 @@ foreach ($bad in @('', '0.23.1', '../other', '0.23.1/elsewhere')) {
   try { Get-NightlyArchiveSpec $bad 'x64' | Out-Null } catch { $refused = $true }
   Assert $refused 'unsafe artifact version was accepted'
 }
-Assert-NightlyFlavor 'GridCraft Nightly' 'GridCraft 0.23.1-nightly.20261120.17.1.gabcdef012345 (nightly-v1)' '0.23.1-nightly.20261120.17.1.gabcdef012345'
-foreach ($pair in @(@('GridCraft', 'GridCraft 0.23.1 (nightly-v1)'), @('GridCraft Nightly', 'GridCraft 0.23.1'))) {
+Assert-NightlyFlavor 'MozaffCells Nightly' 'MozaffCells 0.23.1-nightly.20261120.17.1.gabcdef012345 (nightly-v1)' '0.23.1-nightly.20261120.17.1.gabcdef012345'
+foreach ($pair in @(@('MozaffCells', 'MozaffCells 0.23.1 (nightly-v1)'), @('MozaffCells Nightly', 'MozaffCells 0.23.1'))) {
   $refused = $false
   try { Assert-NightlyFlavor $pair[0] $pair[1] '0.23.1-nightly.20261120.17.1.gabcdef012345' } catch { $refused = $true }
   Assert $refused 'stable or mismatched build flavor was accepted'

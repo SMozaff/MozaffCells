@@ -1,4 +1,4 @@
-name: GridCraft unsigned nightly
+name: MozaffCells unsigned nightly
 
 # Automated daily nightly builds at 03:30 UTC (plus manual dispatch by reviewed manual actors).
 on:

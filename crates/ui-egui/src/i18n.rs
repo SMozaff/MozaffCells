@@ -409,7 +409,7 @@ fn name_sort_key(name: &str) -> String {
 mod tests {
     use super::*;
 
-    /// Every shipped catalog names GridCraft's own Diagram and Decorative Text features, and
+    /// Every shipped catalog names MozaffCells's own Diagram and Decorative Text features, and
     /// Diagram never repeats that catalog's chart word (both sit on the Insert tab).
     #[test]
     fn every_catalog_has_distinct_diagram_and_decorative_text() {

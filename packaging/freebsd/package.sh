@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package GridCraft for FreeBSD (<arch> is x86_64 or aarch64):
+# Build and package MozaffCells for FreeBSD (<arch> is x86_64 or aarch64):
 #
 #   $DIST/gridcraft-<version>-freebsd-<arch>.tar.gz   bin/ + share/ (desktop entry, icons,
 #                                                      AppStream, MIME), extract under /usr/local
@@ -12,7 +12,7 @@
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
-APP_ID=ai.storyteller.gridcraft
+APP_ID=io.github.smozaff.mozaffcells
 LINUX="$ROOT/packaging/linux"
 
 SKIP_BUILD=0
@@ -41,7 +41,7 @@ else
 fi
 BASENAME="gridcraft-$VERSION-freebsd-$ARCH"
 
-echo "==> GridCraft $VERSION for FreeBSD $ARCH"
+echo "==> MozaffCells $VERSION for FreeBSD $ARCH"
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   (cd "$ROOT" && cargo build --release --locked -p gridcraft -p gridcraft-cli ${CARGO_BUILD_TARGET:+--target "$CARGO_BUILD_TARGET"})
@@ -57,7 +57,7 @@ install -m 755 "$BIN/gridcraft" "$BIN/gridcraft-cli" "$TREE/bin/"
 strip "$TREE/bin/gridcraft" "$TREE/bin/gridcraft-cli" 2>/dev/null || true
 install -m 644 "$LINUX/$APP_ID.desktop" "$TREE/share/applications/$APP_ID.desktop"
 install -m 644 "$LINUX/$APP_ID.mime.xml" "$TREE/share/mime/packages/$APP_ID.xml"
-sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$GRIDCRAFT_BUILD_DATE/g" \
+sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$MOZAFFCELLS_BUILD_DATE/g" \
   "$LINUX/$APP_ID.metainfo.xml.in" >"$TREE/share/metainfo/$APP_ID.metainfo.xml"
 cp -R "$ROOT/assets/app-icon/hicolor" "$TREE/share/icons/"
 copy_docs "$TREE/share/doc/gridcraft"

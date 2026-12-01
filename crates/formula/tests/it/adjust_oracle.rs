@@ -457,11 +457,11 @@ fn adjust_if_changed_reports_unchanged_exactly_when_nothing_moves() {
 }
 
 /// The whole formula corpus (one formula per line, with or without `=`) when
-/// `GRIDCRAFT_ADJUST_CORPUS` names a file: `cargo test -p gridcraft-formula --test it -- --ignored adjust_corpus`.
+/// `MOZAFFCELLS_ADJUST_CORPUS` names a file: `cargo test -p gridcraft-formula --test it -- --ignored adjust_corpus`.
 #[test]
-#[ignore = "needs GRIDCRAFT_ADJUST_CORPUS"]
+#[ignore = "needs MOZAFFCELLS_ADJUST_CORPUS"]
 fn adjust_corpus_matches_the_previous_implementation() {
-    let Ok(path) = std::env::var("GRIDCRAFT_ADJUST_CORPUS") else { return };
+    let Ok(path) = std::env::var("MOZAFFCELLS_ADJUST_CORPUS") else { return };
     let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
     let edits = edits();
     let (mut parsed, mut skipped, mut cases) = (0, 0, 0);

@@ -74,7 +74,7 @@ any Sonar debt snapshot) before `nightly-signer` is advanced to it.
 ## Ownership and interface
 
 - `.github/workflows/nightly.yml`: default-main registration of the unsigned producer, named
-  `GridCraft unsigned nightly`, enabled for manual dispatch by `manual-actors`; no signing secrets
+  `MozaffCells unsigned nightly`, enabled for manual dispatch by `manual-actors`; no signing secrets
   may be passed or inherited.
 - `.github/workflows/nightly-sign.yml`: top-level signer registration, enabled for manual dispatch
   on `nightly-signer`, which carries a reviewed main commit. It rejects wrong repository/event/actual branch,
@@ -87,7 +87,7 @@ any Sonar debt snapshot) before `nightly-signer` is advanced to it.
 
 ## Local regression checks
 
-`python3 packaging/nightly-release-tests.py` verifies the GridCraft nightly source contract:
+`python3 packaging/nightly-release-tests.py` verifies the MozaffCells nightly source contract:
 - Both callers share one pinned 40-hex commit in `uses` and `tooling-revision`.
 - No cache actions, cache setup options, `environment:`, or `secrets` appear in the callers.
 - No nightly schedule is registered.
@@ -99,15 +99,15 @@ any Sonar debt snapshot) before `nightly-signer` is advanced to it.
   `nightly-sign.yml` calls `nightly-release.yml` at a 40-hex SHA, and the only caller of the
   shared stable `release.yml` is `release.yml`.
 
-## GridCraft's nightly-v1 flavor (the same branch)
+## MozaffCells's nightly-v1 flavor (the same branch)
 
 On top of the callers above, this branch makes the app a real `nightly-v1` channel: a nightly build is a
 separate identity with its own data root, and every format starts it through the flavor's launch
 protocol. None of this changes stable's behavior or the callers' authority.
 
-**Identity and version line.** `build.rs` maps `GRIDCRAFT_BUILD_CHANNEL=nightly-v1` to
+**Identity and version line.** `build.rs` maps `MOZAFFCELLS_BUILD_CHANNEL=nightly-v1` to
 `cfg(gridcraft_nightly_v1)` and refuses any other value; a nightly build requires the prepared
-`GRIDCRAFT_VERSION` and answers `--version` with exactly `GridCraft <version> (nightly-v1)` — plain,
+`MOZAFFCELLS_VERSION` and answers `--version` with exactly `MozaffCells <version> (nightly-v1)` — plain,
 and in the Launcher's `--launch-profile nightly-v1 --profile-root <abs> --version` form, before any
 root validation, logging, window or token. `packaging/nightly-common.sh`, `macos/nightly-verify.sh`
 and `windows/nightly.ps1` compare that exact line, so the packaged scripts and the binary cannot
@@ -117,7 +117,7 @@ disagree. Stable still prints its Cargo version.
 (separate tokens, refused in any other form) and keeps settings, prefs, logs and the control token
 inside that folder; `profile_root` refuses the stable rows in both directions, a relative or
 traversing root, a root that resolves through a link into a fenced folder, an inherited
-`FLATPAK_ID` other than `ai.storyteller.gridcraft.nightly`, and the running installation. Users get
+`FLATPAK_ID` other than `io.github.smozaff.mozaffcells.nightly`, and the running installation. Users get
 `${XDG_DATA_HOME:-$HOME/.local/share}/gridcraft-nightly/profile`, a sibling of stable's
 `<xdg>/gridcraft`, never an ancestor.
 
@@ -129,7 +129,7 @@ supplies its own profile; the packaged formats pass an already-supplied profile 
 |---|---|---|---|
 | deb/rpm | `/usr/bin/gridcraft-nightly` | `/usr/lib/gridcraft-nightly/gridcraft` | `<xdg>/gridcraft-nightly/profile` |
 | AppImage | `AppRun` (a script) and `usr/bin/gridcraft-nightly` | `usr/bin/gridcraft` | same |
-| flat nightly tar | `gridcraft` (the shared template) | `gridcraft-bin` | `<xdg>/ai.storyteller.gridcraft.nightly` |
+| flat nightly tar | `gridcraft` (the shared template) | `gridcraft-bin` | `<xdg>/io.github.smozaff.mozaffcells.nightly` |
 | plain tree tarball | `bin/gridcraft-nightly` | `bin/gridcraft` | `<xdg>/gridcraft-nightly/profile` |
 | Arch handoff | `bin/gridcraft-nightly` | `.gridcraft-nightly/gridcraft` | `<xdg>/gridcraft-nightly/profile` |
 | Flatpak bundle | `/app/bin/gridcraft-nightly` | `/app/bin/gridcraft` | the sandbox's own `~/.local/share` |
@@ -137,13 +137,13 @@ supplies its own profile; the packaged formats pass an already-supplied profile 
 The flat nightly tar uses the kit's standard layout: `<app>` is the launcher people run and
 `<app>-bin` is the GUI ELF it starts, so the shared Unix verifier can keep requiring `gridcraft`
 as the entrypoint. That launcher is the shared template: it resolves its own directory once and execs
-`gridcraft-bin` with `--launch-profile nightly-v1 --profile-root <xdg>/ai.storyteller.gridcraft.nightly --`
+`gridcraft-bin` with `--launch-profile nightly-v1 --profile-root <xdg>/io.github.smozaff.mozaffcells.nightly --`
 and the user's arguments, asking a bare `--version`/`-V` in the Launcher's own form.
 
-**macOS and Windows.** `GridCraft Nightly.app` (`CFBundleIdentifier
-ai.storyteller.gridcraft.nightly`, associations removed) is built and verified unsigned on main and
+**macOS and Windows.** `MozaffCells Nightly.app` (`CFBundleIdentifier
+io.github.smozaff.mozaffcells.nightly`, associations removed) is built and verified unsigned on main and
 signed/notarized in the release signer; Windows gets a GUI-only x86_64 `.unsigned.zip` with the AUMID
-`ai.storyteller.gridcraft.nightly-v1`, no MSI, no CLI and no portable marker. Both refuse signing
+`io.github.smozaff.mozaffcells.nightly-v1`, no MSI, no CLI and no portable marker. Both refuse signing
 material during compilation.
 
 **Local checks.** `python3 packaging/nightly-tests.py` runs every synthetic suite in one pass: the

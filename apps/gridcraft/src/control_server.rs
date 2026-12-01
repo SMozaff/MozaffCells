@@ -54,14 +54,14 @@ impl Drop for Pending {
     }
 }
 
-/// The secret of this run: the one the user chose (`--control-token`, `GRIDCRAFT_CONTROL_TOKEN`),
+/// The secret of this run: the one the user chose (`--control-token`, `MOZAFFCELLS_CONTROL_TOKEN`),
 /// else 256 random bits from the operating system, written to a file only the user can read.
 fn make_token(port: u16, chosen: Option<String>) -> std::io::Result<String> {
     if let Some(t) = chosen.map(|t| t.trim().to_string()).filter(|t| !t.is_empty()) {
         if t.len() < control_auth::MIN_TOKEN_LEN {
             return Err(std::io::Error::other(format!("the control token must have at least {} characters", control_auth::MIN_TOKEN_LEN)));
         }
-        eprintln!("gridcraft: control channel on 127.0.0.1:{port} requires the token you set (clients: GRIDCRAFT_CONTROL_TOKEN)");
+        eprintln!("gridcraft: control channel on 127.0.0.1:{port} requires the token you set (clients: MOZAFFCELLS_CONTROL_TOKEN)");
         return Ok(t);
     }
     let mut bytes = [0u8; 32];

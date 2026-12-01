@@ -56,8 +56,8 @@ fn filter_operator(op: &str) -> &'static str {
     }
 }
 
-const GC_FILTER_EXT_URI: &str = "{D7C4E9A1-2943-4B8E-9A11-6F8B2C4D5E01}";
-const GC_FILTER_NS: &str = "https://gridcraft.app/ns/spreadsheetml/2026/filter";
+const MC_FILTER_EXT_URI: &str = "{D7C4E9A1-2943-4B8E-9A11-6F8B2C4D5E01}";
+const MOZAFFCELLS_FILTER_NS: &str = "https://smozaff.github.io/ns/spreadsheetml/2026/filter";
 
 pub(super) fn autofilter_xml(range: RangeRef, criteria: &[(u32, FilterCriterion)], out: &mut Out) -> String {
     let mut s = format!("<autoFilter ref=\"{}\"", range.a1());
@@ -117,7 +117,7 @@ pub(super) fn autofilter_xml(range: RangeRef, criteria: &[(u32, FilterCriterion)
         })
         .collect();
     if !ext_cols.is_empty() {
-        let _ = write!(s, "<extLst><ext uri=\"{GC_FILTER_EXT_URI}\" xmlns:gc=\"{GC_FILTER_NS}\"><gc:identities>");
+        let _ = write!(s, "<extLst><ext uri=\"{MC_FILTER_EXT_URI}\" xmlns:gc=\"{MOZAFFCELLS_FILTER_NS}\"><gc:identities>");
         for (col, ids) in ext_cols {
             let _ = write!(s, "<gc:col colId=\"{col}\">");
             for id in ids {
@@ -132,7 +132,7 @@ pub(super) fn autofilter_xml(range: RangeRef, criteria: &[(u32, FilterCriterion)
 }
 
 /// The criteria saved in a table's `<autoFilter>`: its own, plus those of a sheet AutoFilter
-/// that starts on the table's header row. GridCraft filters a table through the sheet
+/// that starts on the table's header row. MozaffCells filters a table through the sheet
 /// AutoFilter, but a file can't hold a sheet AutoFilter that overlaps a table (the sheet element
 /// is left out), so without this the criteria would be lost and the rows they hide would reopen
 /// as rows hidden by hand, which SUBTOTAL 1-11 counts.
@@ -366,7 +366,7 @@ pub(super) fn threaded_xml(sheet: &Sheet, ids: &BTreeMap<CellRef, Vec<String>>, 
 pub(crate) fn password_attrs(h: &gridcraft_model::PasswordHash, prefix: &str) -> String {
     let name = |base: &str| crate::sheet_read::password_attr(prefix, base);
     // A SHA-256 digest alone (OpenDocument's form) has no Excel form: the protection is kept
-    // without its password. A password set in GridCraft writes its Excel form.
+    // without its password. A password set in MozaffCells writes its Excel form.
     let Some(h) = h.excel() else { return String::new() };
     match h {
         gridcraft_model::PasswordHash::Sha256Digest(_) | gridcraft_model::PasswordHash::Both { .. } => String::new(),

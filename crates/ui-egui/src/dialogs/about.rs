@@ -1,6 +1,6 @@
 use super::Dialog;
 
-/// Help ▸ About GridCraft: the app and its contributors (a single static line).
+/// Help ▸ About MozaffCells: the app and its contributors (a single static line).
 pub(super) fn about(ui: &mut egui::Ui, d: &mut Dialog) {
     let _ = d;
     ui.heading(crate::channel::name());

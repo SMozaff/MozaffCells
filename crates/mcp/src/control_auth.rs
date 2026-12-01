@@ -4,7 +4,7 @@
 //! reach a loopback port. So the first line of every connection must be
 //! `{"id":…,"method":"auth","params":{"token":"…"}}`, with the secret the app made at start. The
 //! app keeps it in memory and writes it to a file only the user can read (or the user chooses it
-//! with `GRIDCRAFT_CONTROL_TOKEN`); [`Remote`](crate::Remote) reads it from the same places.
+//! with `MOZAFFCELLS_CONTROL_TOKEN`); [`Remote`](crate::Remote) reads it from the same places.
 
 use std::path::PathBuf;
 
@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 
 /// Environment variable holding a token chosen by the user. The app uses it instead of making
 /// one (and writes no file); clients use it instead of reading the file.
-pub const TOKEN_ENV: &str = "GRIDCRAFT_CONTROL_TOKEN";
+pub const TOKEN_ENV: &str = "MOZAFFCELLS_CONTROL_TOKEN";
 /// The method of the handshake line.
 pub const AUTH_METHOD: &str = "auth";
 /// Shortest token the app accepts from the user (a made one has 256 bits).

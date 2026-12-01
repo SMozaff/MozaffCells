@@ -3,7 +3,7 @@
 //! miss the bugs that need a sequence — insert rows under a spill, undo, sort, paste into a table —
 //! and those are the ones that corrupt a workbook.
 //!
-//! Each seed picks a sample (sales, budget, grades) and runs `GRIDCRAFT_FUZZ_STEPS` commands. Most
+//! Each seed picks a sample (sales, budget, grades) and runs `MOZAFFCELLS_FUZZ_STEPS` commands. Most
 //! come from a curated list of state-changing commands with hand-shaped params; the rest are drawn
 //! from every registered command, with params generated from its `params` doc string.
 //!
@@ -22,12 +22,12 @@
 //!   final one (view state aside), and both keep the Watch Window list, which isn't an edit.
 //!
 //! Knobs (environment variables):
-//! - `GRIDCRAFT_FUZZ_SEEDS` (default 6) and `GRIDCRAFT_FUZZ_STEPS` (default 40): the budget. Soak with
-//!   `GRIDCRAFT_FUZZ_SEEDS=200 GRIDCRAFT_FUZZ_STEPS=200 cargo test --release -p gridcraft-engine --test it command_sequence_fuzz::`.
-//! - `GRIDCRAFT_FUZZ_SEED=17`: replay that one seed (the failure message prints the command line).
-//! - `GRIDCRAFT_FUZZ_SHRINK=1`: on failure, shrink the sequence to a minimal list of commands that
+//! - `MOZAFFCELLS_FUZZ_SEEDS` (default 6) and `MOZAFFCELLS_FUZZ_STEPS` (default 40): the budget. Soak with
+//!   `MOZAFFCELLS_FUZZ_SEEDS=200 MOZAFFCELLS_FUZZ_STEPS=200 cargo test --release -p gridcraft-engine --test it command_sequence_fuzz::`.
+//! - `MOZAFFCELLS_FUZZ_SEED=17`: replay that one seed (the failure message prints the command line).
+//! - `MOZAFFCELLS_FUZZ_SHRINK=1`: on failure, shrink the sequence to a minimal list of commands that
 //!   still fails the same way, printed as `execute` calls ready for a regression test.
-//! - `GRIDCRAFT_FUZZ_KEEP_GOING=1`: report every failing seed instead of stopping at the first.
+//! - `MOZAFFCELLS_FUZZ_KEEP_GOING=1`: report every failing seed instead of stopping at the first.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -45,7 +45,7 @@ const EPISODE_UNDO_DEPTH: usize = 90;
 /// Save and reload every this many steps (and at the end of every episode).
 const ROUNDTRIP_EVERY: usize = 10;
 /// The hidden defined name `formulas.watchWindow` keeps its list in.
-const WATCH_NAME: &str = "_sc_watch";
+const WATCH_NAME: &str = "_mc_legacy_watch";
 
 /// Commands the fuzzer never runs, and why.
 const EXCLUDED: &[(&str, &str)] = &[
@@ -113,10 +113,10 @@ fn env_num(name: &str, default: u64) -> u64 {
 
 #[test]
 fn command_sequences_keep_the_workbook_consistent() {
-    let seeds = env_num("GRIDCRAFT_FUZZ_SEEDS", 6);
-    let steps = env_num("GRIDCRAFT_FUZZ_STEPS", 40) as usize;
-    let keep_going = std::env::var_os("GRIDCRAFT_FUZZ_KEEP_GOING").is_some();
-    let list: Vec<u64> = match std::env::var("GRIDCRAFT_FUZZ_SEED").ok().and_then(|v| v.trim().parse().ok()) {
+    let seeds = env_num("MOZAFFCELLS_FUZZ_SEEDS", 6);
+    let steps = env_num("MOZAFFCELLS_FUZZ_STEPS", 40) as usize;
+    let keep_going = std::env::var_os("MOZAFFCELLS_FUZZ_KEEP_GOING").is_some();
+    let list: Vec<u64> = match std::env::var("MOZAFFCELLS_FUZZ_SEED").ok().and_then(|v| v.trim().parse().ok()) {
         Some(one) => vec![one],
         None => (0..seeds).collect(),
     };
@@ -139,7 +139,7 @@ fn report(seed: u64, steps: usize, sample: &str, sequence: &[Step], f: &Failure)
         None => format!("end-of-run checks after {} steps", sequence.len()),
     };
     let mut out = format!(
-        "command-sequence fuzz failure: seed {seed} (sample `{sample}`), {at}\n  invariant [{}]: {}\n  replay: GRIDCRAFT_FUZZ_SEED={seed} GRIDCRAFT_FUZZ_STEPS={steps} cargo test -p gridcraft-engine --test it command_sequence_fuzz::\n",
+        "command-sequence fuzz failure: seed {seed} (sample `{sample}`), {at}\n  invariant [{}]: {}\n  replay: MOZAFFCELLS_FUZZ_SEED={seed} MOZAFFCELLS_FUZZ_STEPS={steps} cargo test -p gridcraft-engine --test it command_sequence_fuzz::\n",
         f.kind, f.what
     );
     let end = (f.step + 1).min(sequence.len());
@@ -148,7 +148,7 @@ fn report(seed: u64, steps: usize, sample: &str, sequence: &[Step], f: &Failure)
     for (i, (id, p)) in sequence.iter().enumerate().take(end).skip(from) {
         out.push_str(&format!("    {i:4} {id} {p}\n"));
     }
-    if std::env::var_os("GRIDCRAFT_FUZZ_SHRINK").is_some() {
+    if std::env::var_os("MOZAFFCELLS_FUZZ_SHRINK").is_some() {
         let min = shrink(sample, &sequence[..end], f.kind);
         out.push_str(&format!("  minimal sequence ({} steps) from file.new {{\"sample\": \"{sample}\"}}:\n", min.len()));
         for (id, p) in &min {
@@ -158,7 +158,7 @@ fn report(seed: u64, steps: usize, sample: &str, sequence: &[Step], f: &Failure)
             out.push_str(&format!("  which fails with [{}]: {}\n", f.kind, f.what));
         }
     } else {
-        out.push_str("  (set GRIDCRAFT_FUZZ_SHRINK=1 for a minimal sequence)\n");
+        out.push_str("  (set MOZAFFCELLS_FUZZ_SHRINK=1 for a minimal sequence)\n");
     }
     out
 }

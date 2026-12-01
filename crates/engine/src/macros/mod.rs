@@ -1,8 +1,8 @@
-//! GridCraft macros: typed, declarative command lists, not VBA. The model is plain data in
+//! MozaffCells macros: typed, declarative command lists, not VBA. The model is plain data in
 //! `gridcraft_model::Macro`; this module reads and writes it and keeps it within its limits.
 //!
 //! Storage: the JSON format keeps `Workbook::macros` as a field. In xlsx each macro is one item of
-//! GridCraft's hidden workbook data ([`crate::cmd::stash`]), `_gc_macro_<n>_<k>`, written when the
+//! MozaffCells's hidden workbook data ([`crate::cmd::stash`]), `_mc_macro_<n>_<k>`, written when the
 //! file is saved and taken back out of the names when it is opened, so the names never linger in
 //! the open document. Scripts made with Automate › New Script or Record Actions are a separate,
 //! older feature with their own storage; macros neither read nor change it. A recording keeps the
@@ -105,7 +105,7 @@ pub fn check_room(wb: &Workbook) -> Result<(), String> {
     Err(match wb.macros_unread.len() {
         0 => format!("A workbook can hold at most {max} macros."),
         kept => format!(
-            "A workbook can hold at most {max} macros, and {kept} of the {} in this one {} made by a newer version of GridCraft and kept unchanged.",
+            "A workbook can hold at most {max} macros, and {kept} of the {} in this one {} made by a newer version of MozaffCells and kept unchanged.",
             count(wb),
             if kept == 1 { "was" } else { "were" }
         ),
@@ -169,11 +169,11 @@ pub fn fingerprint(m: &Macro) -> String {
     macro_json(m).to_string()
 }
 
-/// A copy of `wb` for xlsx with each macro in hidden names (`_gc_macro_<n>_<k>`) instead of the
+/// A copy of `wb` for xlsx with each macro in hidden names (`_mc_macro_<n>_<k>`) instead of the
 /// field, or `None` when there is nothing to change. The macros keep their order; the index `n`
 /// is this build's choice, so it steps around any a person's own visible name already uses.
 pub fn with_names(wb: &Workbook) -> crate::Result<Option<Workbook>> {
-    // Only the numbered items are this build's: a hidden `_gc_macro_<x>_<k>` name with some
+    // Only the numbered items are this build's: a hidden `_mc_macro_<x>_<k>` name with some
     // other key stays, as `load` leaves it.
     let stored = |n: &DefinedName| macro_item(n).is_some_and(|(_, i)| i.is_some());
     if wb.macros.is_empty() && wb.macros_unread.is_empty() && !wb.names.iter().any(stored) {
@@ -189,7 +189,7 @@ pub fn with_names(wb: &Workbook) -> crate::Result<Option<Workbook>> {
     // thousand macros and many thousands of names).
     out.names.retain(|n| !stored(n));
     // A visible workbook-scope name of the storage shape is someone's own, and `set_many` won't
-    // write a hidden one of the same name beside it. Such a name (`_GC_MACRO_1_0`, or one a
+    // write a hidden one of the same name beside it. Such a name (`_MC_MACRO_1_0`, or one a
     // person defined after the file opened) blocks its item's key, in any chunk, so the macros
     // take the free indices from 0 up. The keys compare as the stash reads them, so this skips
     // exactly what `set_many` would refuse, and no arithmetic depends on a number from the file.
@@ -310,7 +310,7 @@ pub fn load(wb: &mut Workbook) -> Vec<String> {
     if !unread.is_empty() {
         let one = unread.len() == 1;
         warnings.push(format!(
-            "{} macro{} in the workbook {} made by a newer version of GridCraft: this version can't show or run {}, and saving keeps {} unchanged.",
+            "{} macro{} in the workbook {} made by a newer version of MozaffCells: this version can't show or run {}, and saving keeps {} unchanged.",
             unread.len(),
             if one { "" } else { "s" },
             if one { "was" } else { "were" },
@@ -410,7 +410,7 @@ impl Taken {
     }
 }
 
-/// Ctrl+Shift (Cmd+Shift on a Mac) letters that GridCraft already uses, on any platform, which a
+/// Ctrl+Shift (Cmd+Shift on a Mac) letters that MozaffCells already uses, on any platform, which a
 /// macro cannot take.
 pub const RESERVED_SHORTCUTS: &[(char, &str)] = &[
     ('F', "Format Cells (Font) or Filter"),
@@ -445,7 +445,7 @@ pub fn shortcut_text(letter: char) -> String {
     format!("Ctrl+Shift+{}", letter.to_ascii_uppercase())
 }
 
-/// Why macro `name` cannot use Ctrl+Shift+`letter`: GridCraft uses it, or another macro has it.
+/// Why macro `name` cannot use Ctrl+Shift+`letter`: MozaffCells uses it, or another macro has it.
 pub fn shortcut_conflict(wb: &Workbook, name: &str, letter: char) -> Option<String> {
     let letter = letter.to_ascii_uppercase();
     if let Some((_, what)) = RESERVED_SHORTCUTS.iter().find(|(c, _)| *c == letter) {
@@ -470,7 +470,7 @@ pub fn check_new_name(wb: &Workbook, name: &str) -> Result<String, String> {
         return Err(format!("A macro called “{name}” already exists. Choose another name."));
     }
     if let Some(kept) = kept_name(wb, name) {
-        return Err(format!("A macro called “{kept}” is kept from a newer version of GridCraft. Choose another name."));
+        return Err(format!("A macro called “{kept}” is kept from a newer version of MozaffCells. Choose another name."));
     }
     Ok(name.to_string())
 }

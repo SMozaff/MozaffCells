@@ -2,7 +2,7 @@
 
 > **Last reviewed:** 2026-10-10 · **Last updated:** 2026-11-13 · **Change:** minor (paper names and sizes in one table, `model::paper`; earlier: one workbook-wide reference rewrite; earlier: shared CJK fallback baselines; earlier: Python mode in the formula bar; earlier: Python cells as data; earlier: equations: the `math` crate and the layout cache; earlier: recently used functions kept in the preferences; Function Library module; accent icons; earlier: the hidden names that hold macros) · **Target:** Microsoft Excel (Microsoft 365)
 
-How GridCraft is built today. Rules for contributors are in [`AGENTS.md`](../AGENTS.md).
+How MozaffCells is built today. Rules for contributors are in [`AGENTS.md`](../AGENTS.md).
 
 ## Workspace and layering
 
@@ -142,13 +142,13 @@ Actions made of many commands (macros, a debugger that runs one step per call) u
   which no decision changes; `DocState::scripts_trusted` is the separate per-session consent for
   stored `automate.*` scripts (`automate.trustScripts`).
 - **Workbook data in hidden names** (`cmd/stash.rs`). An item is split over hidden
-  workbook-scope names `_gc_<key>_0`, `_gc_<key>_1`, … of string literals within Excel's 255- and
+  workbook-scope names `_mc_<key>_0`, `_mc_<key>_1`, … of string literals within Excel's 255- and
   8,192-character limits, so it survives an xlsx round trip. Characters XML can't carry (controls
   other than tab, line feed and carriage return, U+FFFE, U+FFFF) are stored as the noncharacter
   U+FDD0 and four hex digits, as is U+FDD0 itself, and read back as they were. `stash::items`
   and `stash::keys` list the items under a key prefix in one pass over the names, at most
   10,000 of them (`stash::MAX_ITEMS`) with a count of the rest, so a caller can say what it did
-  not list. The older single-name `_sc_<key>` items are read as well.
+  not list. The older single-name `_mc_legacy_<key>` items are read as well.
   `formulas.defineName` and `formulas.deleteName` refuse a name the workbook holds such an item
   under (a hidden workbook-scope name of either shape; a visible one is the person's own), and
   `formulas.createFromSelection` skips such labels, unless `force: true` is passed.
@@ -156,7 +156,7 @@ Actions made of many commands (macros, a debugger that runs one step per call) u
 The macro engine (`engine/src/macros/`, commands in `cmd/macros.rs`, described in
 [`macros.md`](macros.md)) is built on these: a run is an undo group, the recorder reads the
 recording buffer, the policy asks before a macro in a `FromFile` workbook runs, and xlsx keeps
-macros as chunked hidden names (`_gc_macro_<n>_<k>`: macro `n`, chunk `k`).
+macros as chunked hidden names (`_mc_macro_<n>_<k>`: macro `n`, chunk `k`).
 
 ## Python cells
 
@@ -281,7 +281,7 @@ rpm, tarball), FreeBSD, and web (WASM; WebGPU or WebGL2). Release workflows in
 | 2026-10-31 | minor | Recently used functions (`recent.rs`, `Prefs::recent_functions`) behind `formulas.recentlyUsed` |
 | 2026-10-31 | minor | Function Library module (`function_library.rs`); accent icons (`icons::paint_accent`, `widgets::small_button_accent`) |
 | 2026-10-31 | minor | System and embedded CJK fallback faces share the Latin baseline without changing other script, symbol or emoji alignment |
-| 2026-10-25 | trivial | The hidden names that hold macros are `_gc_macro_<n>_<k>` |
+| 2026-10-25 | trivial | The hidden names that hold macros are `_mc_macro_<n>_<k>` |
 | 2026-10-24 | minor | Macro engine on the building blocks (`macros/`, `cmd/macros.rs`) |
 | 2026-10-24 | minor | Engine building blocks for multi-command actions: undo groups, recording buffer, document trust, chunked hidden-name storage |
 | 2026-10-14 | minor | Document Undo's retained-cell-storage budget and latest-step guarantee |

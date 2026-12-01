@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build, sign and package GridCraft for Windows.
+  Build, sign and package MozaffCells for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
@@ -36,7 +36,7 @@ function Invoke-Native([string] $What, [scriptblock] $Block) {
 }
 
 # The version lives in one place: [workspace.package] version in the root Cargo.toml.
-$Version = $env:GRIDCRAFT_VERSION
+$Version = $env:MOZAFFCELLS_VERSION
 if (-not $Version) {
   $inPkg = $false
   foreach ($line in Get-Content (Join-Path $Root 'Cargo.toml')) {
@@ -55,11 +55,11 @@ New-Item -ItemType Directory -Force -Path $Dist | Out-Null
 
 # A nightly requires the prepared commit and original run date explicitly; nightly.ps1 checks both.
 if (-not $Nightly) {
-  if (-not $env:GRIDCRAFT_BUILD_SHA) { $env:GRIDCRAFT_BUILD_SHA = (git -C $Root rev-parse HEAD 2>$null) }
-  if (-not $env:GRIDCRAFT_BUILD_DATE) { $env:GRIDCRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd') }
+  if (-not $env:MOZAFFCELLS_BUILD_SHA) { $env:MOZAFFCELLS_BUILD_SHA = (git -C $Root rev-parse HEAD 2>$null) }
+  if (-not $env:MOZAFFCELLS_BUILD_DATE) { $env:MOZAFFCELLS_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd') }
 }
 
-Write-Output "GridCraft $Version for Windows $Arch ($Target)"
+Write-Output "MozaffCells $Version for Windows $Arch ($Target)"
 
 # The nightly channel is its own producer: a GUI-only intermediate for the trusted signing job, never
 # this MSI/portable/CLI contract.
@@ -74,7 +74,7 @@ if (-not $SkipBuild) {
   $flagVar = 'CARGO_TARGET_' + ($Target.ToUpper() -replace '-', '_') + '_RUSTFLAGS'
   [Environment]::SetEnvironmentVariable($flagVar, '-C target-feature=+crt-static')
   # Fail the build (rather than warn) if the icon/VERSIONINFO can't be embedded.
-  $env:GRIDCRAFT_REQUIRE_WINRES = '1'
+  $env:MOZAFFCELLS_REQUIRE_WINRES = '1'
   Invoke-Native "cargo build ($Target)" { cargo build --release --locked -p gridcraft -p gridcraft-cli --target $Target }
 }
 
@@ -98,7 +98,7 @@ foreach ($check in @(@('gridcraft.exe', 2), @('gridcraft-cli.exe', 3))) {
 }
 # The nightly flavor has its own identity; shipping it as the stable app would hand a nightly window
 # the stable taskbar identity, data folder and update channel (#16335).
-if ((Get-Item -LiteralPath (Join-Path $Bin 'gridcraft.exe')).VersionInfo.ProductName -eq 'GridCraft Nightly') {
+if ((Get-Item -LiteralPath (Join-Path $Bin 'gridcraft.exe')).VersionInfo.ProductName -eq 'MozaffCells Nightly') {
   throw 'a nightly executable cannot be packaged as stable'
 }
 $Stage = Join-Path $TargetDir "windows-package\$Arch"

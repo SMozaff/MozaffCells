@@ -986,16 +986,16 @@ fn trend_values(bytes: &[u8]) -> Vec<PivotValue> {
     back.sheet(1).unwrap().pivots.iter().find(|p| p.name == "Trend").unwrap().values.clone()
 }
 
-const GC_DISTINCT: &str = "<ext uri=\"{80B1AD42-0C9F-45FF-B109-D57FB0F4F0B4}\" xmlns:gc=\"https://github.com/storytold/gridcraft/ns/pivot/2026\"><gc:summary func=\"distinctCount\"/></ext>";
+const MC_DISTINCT: &str = "<ext uri=\"{80B1AD42-0C9F-45FF-B109-D57FB0F4F0B4}\" xmlns:gc=\"https://smozaff.github.io/ns/pivot/2026\"><gc:summary func=\"distinctCount\"/></ext>";
 
 #[test]
 fn distinct_count_round_trips_through_a_gridcraft_extension() {
     // The file format's subtotal list has no distinct count: the field is written as Count, which
-    // other readers use, with a GridCraft marker that brings Distinct Count back on open.
+    // other readers use, with a MozaffCells marker that brings Distinct Count back on open.
     let (bytes, table, cache) =
         trend_with(|v| vec![PivotValue { func: PivotFunc::DistinctCount, name: "Distinct Count of Sales".into(), ..v.clone() }]);
     assert!(table.contains("<dataField name=\"Distinct Count of Sales\" fld=\"4\" subtotal=\"count\""), "{table}");
-    assert!(table.contains(&format!("<extLst>{GC_DISTINCT}</extLst></dataField>")), "{table}");
+    assert!(table.contains(&format!("<extLst>{MC_DISTINCT}</extLst></dataField>")), "{table}");
     // A refresh on open would recompute it as Count in Excel, over the values on the sheet.
     assert!(!cache.contains("refreshOnLoad"), "{cache}");
     let values = trend_values(&bytes);
@@ -1008,7 +1008,7 @@ fn rank_and_distinct_count_write_one_extension_each() {
         vec![PivotValue { func: PivotFunc::DistinctCount, show_as: PivotShowAs::Rank, name: "Rank of Distinct Sales".into(), ..v.clone() }]
     });
     let rank = "<ext uri=\"{E15A36E0-9728-4e99-A89B-3F7291B0FE68}\" xmlns:x14=\"http://schemas.microsoft.com/office/spreadsheetml/2009/9/main\"><x14:dataField pivotShowAs=\"rankDescending\"/></ext>";
-    assert!(table.contains(&format!("<extLst>{rank}{GC_DISTINCT}</extLst></dataField>")), "{table}");
+    assert!(table.contains(&format!("<extLst>{rank}{MC_DISTINCT}</extLst></dataField>")), "{table}");
     let values = trend_values(&bytes);
     assert_eq!((values[0].func, values[0].show_as), (PivotFunc::DistinctCount, PivotShowAs::Rank));
 }
@@ -1023,7 +1023,7 @@ fn count_without_the_gridcraft_extension_reads_as_count() {
     assert_eq!(trend_values(&bytes)[0].func, PivotFunc::Count);
     let marked = |subtotal: &str| {
         format!(
-            r#"<pivotTableDefinition name="P" cacheId="1"><location ref="C1:D4"/><pivotFields><pivotField/><pivotField dataField="1"/></pivotFields><dataFields><dataField name="V" fld="1"{subtotal}><extLst>{GC_DISTINCT}</extLst></dataField></dataFields></pivotTableDefinition>"#
+            r#"<pivotTableDefinition name="P" cacheId="1"><location ref="C1:D4"/><pivotFields><pivotField/><pivotField dataField="1"/></pivotFields><dataFields><dataField name="V" fld="1"{subtotal}><extLst>{MC_DISTINCT}</extLst></dataField></dataFields></pivotTableDefinition>"#
         )
     };
     let func = |table: &str| read_xlsx(&with_pivot(table, Some(GOOD_CACHE))).unwrap().0.sheet(0).unwrap().pivots[0].values[0].func;

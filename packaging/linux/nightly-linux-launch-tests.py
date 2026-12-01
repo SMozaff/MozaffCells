@@ -24,7 +24,7 @@ PACKAGE = ROOT / "packaging/linux/package.sh"
 NIGHTLY_VERSION = "0.19.1-nightly.20261124.7.1.gabcdef012345"
 PROFILE = "gridcraft-nightly/profile"
 # The tar launcher is the shared template rendered for this app; these are its bytes.
-TAR_PROFILE = "ai.storyteller.gridcraft.nightly"
+TAR_PROFILE = "io.github.smozaff.mozaffcells.nightly"
 TAR_LAUNCHER_SHA256 = "da4d5c6187527b57bb3d6b9f2b8791dff71c2f3421a4116cbda3cd3314b54af7"
 
 RECORDER = """#!/bin/sh
@@ -94,7 +94,7 @@ class MovedTreeLauncher(unittest.TestCase):
         (self.root / "appdir/usr/bin/gridcraft").unlink()
         missing = run([str(launcher)], cwd=self.root, env=self.env, check=False)
         self.assertEqual(missing.returncode, 2)
-        self.assertIn("no GridCraft binary", missing.stderr)
+        self.assertIn("no MozaffCells binary", missing.stderr)
         self.assertFalse(self.data.exists(), "a refused launch creates no data folder")
 
     def test_the_launcher_is_portable_shell(self):
@@ -105,7 +105,7 @@ class MovedTreeLauncher(unittest.TestCase):
 
 
 class CanonicalTarLauncher(unittest.TestCase):
-    """The plain nightly tar's entrypoint: the shared template, rendered for GridCraft."""
+    """The plain nightly tar's entrypoint: the shared template, rendered for MozaffCells."""
 
     def setUp(self):
         self.scratch = tempfile.TemporaryDirectory()
@@ -173,7 +173,7 @@ class CanonicalTarLauncher(unittest.TestCase):
         self.assertEqual(hashlib.sha256(data).hexdigest(), TAR_LAUNCHER_SHA256,
                          "the tar launcher must stay byte for byte scripts/nightly-launcher.sh.in rendered for gridcraft")
         self.assertIn(b'target="$dir/gridcraft-bin"', data)
-        self.assertIn(b'/ai.storyteller.gridcraft.nightly"', data)
+        self.assertIn(b'/io.github.smozaff.mozaffcells.nightly"', data)
         self.assertNotIn(b"gridcraft-nightly/profile", data, "the profile root is the package identity")
 
 
@@ -223,8 +223,8 @@ class StagedFormats(unittest.TestCase):
             "CARGO_TARGET_DIR": str(self.target),
             "DIST": str(self.dist),
             "STUB_NFPM_DIR": str(self.root),
-            "GRIDCRAFT_BUILD_DATE": "2026-11-24",
-            "GRIDCRAFT_BUILD_SHA": "a" * 40,
+            "MOZAFFCELLS_BUILD_DATE": "2026-11-24",
+            "MOZAFFCELLS_BUILD_SHA": "a" * 40,
         }
 
     def stage(self, formats="deb tar", **extra):
@@ -233,7 +233,7 @@ class StagedFormats(unittest.TestCase):
         return self.target / "linux-package"
 
     def nightly(self):
-        return self.stage(GRIDCRAFT_BUILD_CHANNEL="nightly-v1", GRIDCRAFT_VERSION=NIGHTLY_VERSION)
+        return self.stage(MOZAFFCELLS_BUILD_CHANNEL="nightly-v1", MOZAFFCELLS_VERSION=NIGHTLY_VERSION)
 
     def test_nightly_deb_installs_a_launcher_and_the_gui_beside_it(self):
         work = self.nightly()
@@ -256,15 +256,15 @@ class StagedFormats(unittest.TestCase):
     def test_nightly_desktop_and_metainfo_are_the_nightly_identity(self):
         work = self.nightly()
         applications = work / "nfpm-root/usr/share/applications"
-        desktop = applications / "ai.storyteller.gridcraft.nightly-v1.desktop"
+        desktop = applications / "io.github.smozaff.mozaffcells.nightly-v1.desktop"
         self.assertEqual(sorted(p.name for p in applications.iterdir()), [desktop.name])
         text = desktop.read_text()
         self.assertIn("Exec=gridcraft-nightly %F\n", text)
         self.assertIn("TryExec=gridcraft-nightly\n", text)
-        self.assertIn("StartupWMClass=ai.storyteller.gridcraft.nightly-v1\n", text)
-        self.assertIn("Name=GridCraft Nightly\n", text)
+        self.assertIn("StartupWMClass=io.github.smozaff.mozaffcells.nightly-v1\n", text)
+        self.assertIn("Name=MozaffCells Nightly\n", text)
         self.assertNotIn("MimeType=", text)
-        metainfo = (work / "nfpm-root/usr/share/metainfo/ai.storyteller.gridcraft.nightly-v1.metainfo.xml").read_text()
+        metainfo = (work / "nfpm-root/usr/share/metainfo/io.github.smozaff.mozaffcells.nightly-v1.metainfo.xml").read_text()
         self.assertNotIn("<mediatype>", metainfo)
         self.assertIn("<binary>gridcraft-nightly</binary>", metainfo)
 
@@ -275,12 +275,12 @@ class StagedFormats(unittest.TestCase):
             names = {member.name.split("/", 1)[-1] for member in tar.getmembers()}
             launcher = tar.extractfile("gridcraft-%s-linux-x86_64/bin/gridcraft-nightly" % NIGHTLY_VERSION).read().decode()
             binary = tar.extractfile("gridcraft-%s-linux-x86_64/bin/gridcraft" % NIGHTLY_VERSION).read().decode()
-            desktop = tar.extractfile("gridcraft-%s-linux-x86_64/share/applications/ai.storyteller.gridcraft.desktop" % NIGHTLY_VERSION).read().decode()
+            desktop = tar.extractfile("gridcraft-%s-linux-x86_64/share/applications/io.github.smozaff.mozaffcells.desktop" % NIGHTLY_VERSION).read().decode()
         self.assertIn("bin/gridcraft", names)
         self.assertEqual(binary, RECORDER)
         self.assertEqual(launcher, LAUNCHER.read_text())
         self.assertIn("Exec=gridcraft-nightly %F\n", desktop)
-        self.assertIn("Name=GridCraft Nightly\n", desktop)
+        self.assertIn("Name=MozaffCells Nightly\n", desktop)
         self.assertNotIn("MimeType=", desktop)
 
     def test_a_stable_tree_is_unchanged(self):
@@ -294,7 +294,7 @@ class StagedFormats(unittest.TestCase):
         rendered = (self.root / "rendered.yaml").read_text()
         self.assertNotIn("gridcraft-nightly", rendered)
         self.assertIn(f"src: {stage}/usr/bin/gridcraft\n", rendered)
-        desktop = (stage / "usr/share/applications/ai.storyteller.gridcraft.desktop").read_text()
+        desktop = (stage / "usr/share/applications/io.github.smozaff.mozaffcells.desktop").read_text()
         self.assertIn("Exec=gridcraft %F\n", desktop)
         self.assertIn("MimeType=", desktop)
         import tomllib
@@ -311,21 +311,21 @@ class StagedFormats(unittest.TestCase):
         (self.stubs / "runtime").write_text("runtime fixture")
         work = self.stage(
             "appimage",
-            GRIDCRAFT_BUILD_CHANNEL="nightly-v1",
-            GRIDCRAFT_VERSION=NIGHTLY_VERSION,
+            MOZAFFCELLS_BUILD_CHANNEL="nightly-v1",
+            MOZAFFCELLS_VERSION=NIGHTLY_VERSION,
             APPIMAGETOOL=str(tool),
             APPIMAGE_RUNTIME=str(self.stubs / "runtime"),
         )
-        appdir = work / "GridCraft.AppDir"
+        appdir = work / "MozaffCells.AppDir"
         self.assertTrue(self.executable(appdir / "AppRun"))
         self.assertEqual((appdir / "AppRun").read_text(), LAUNCHER.read_text(), "AppRun is the launcher, not a symlink")
         self.assertFalse((appdir / "AppRun").is_symlink())
         self.assertEqual((appdir / "usr/bin/gridcraft-nightly").read_text(), LAUNCHER.read_text())
         self.assertEqual((appdir / "usr/bin/gridcraft").read_text(), RECORDER, "the binary stays in usr/bin")
-        desktop = (appdir / "usr/share/applications/ai.storyteller.gridcraft.nightly-v1.desktop").read_text()
+        desktop = (appdir / "usr/share/applications/io.github.smozaff.mozaffcells.nightly-v1.desktop").read_text()
         self.assertIn("Exec=gridcraft-nightly %F\n", desktop)
         self.assertIn("TryExec=gridcraft-nightly\n", desktop)
-        self.assertIn("StartupWMClass=ai.storyteller.gridcraft.nightly-v1\n", desktop)
+        self.assertIn("StartupWMClass=io.github.smozaff.mozaffcells.nightly-v1\n", desktop)
         self.assertNotIn("MimeType=", desktop)
 
     def executable(self, path):

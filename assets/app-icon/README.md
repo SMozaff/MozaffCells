@@ -1,10 +1,10 @@
-# GridCraft app icon (PLACEHOLDER)
+# MozaffCells app icon (PLACEHOLDER)
 
 **This icon is temporary.** Every Crafting App's icon is an engraved creature portrait that the
-product owner makes; GridCraft's hasn't been made yet.
+product owner makes; MozaffCells's hasn't been made yet.
 Until it is, this placeholder stands in: a simple ledger page with a header row, a row-number
 column, a selected cell with its fill handle and a double rule under a total, on a full-bleed
-GridCraft-green tile. It is original geometry written by hand for this repository, deliberately
+MozaffCells-green tile. It is original geometry written by hand for this repository, deliberately
 not modelled on any vendor's spreadsheet logo (no letters, no "X", no overlapping panels).
 
 When the owner's art arrives, replace `gridcraft.svg`, run `packaging/icons.sh`, update this
@@ -18,9 +18,9 @@ Exactly three colours:
 |---|---|---|
 | Ink | `#0b0b0c` | Line work and contour |
 | Paper | `#efe9dc` | The page |
-| GridCraft green (app colour, **proposed**) | `#1f9d55` | The full-bleed field and the header cells |
+| MozaffCells green (app colour, **proposed**) | `#1f9d55` | The full-bleed field and the header cells |
 
-The app colour is a proposal pending the owner's approval: GridCraft green `#1f9d55`, with ink
+The app colour is a proposal pending the owner's approval: MozaffCells green `#1f9d55`, with ink
 (darker) variant `#147a40` for text and accents on light backgrounds. It differs from
 DesignCraft's `#7bb51c`.
 
@@ -39,12 +39,12 @@ body with a transparent margin.
 | `gridcraft-macos-512.png` | Runtime Dock icon on macOS (for `apps/gridcraft` to embed) |
 | `gridcraft.icns` | macOS bundle icon (`CFBundleIconFile`) |
 | `gridcraft.ico` | Windows exe icon, 16–256 px (embedded by `apps/gridcraft/build.rs`) |
-| `hicolor/<size>/apps/ai.storyteller.gridcraft.png` | Linux icon theme, 16–512 px; the 256 px one is also the runtime window icon on Windows and Linux |
-| `hicolor/scalable/apps/ai.storyteller.gridcraft.svg` | Linux scalable icon |
+| `hicolor/<size>/apps/io.github.smozaff.mozaffcells.png` | Linux icon theme, 16–512 px; the 256 px one is also the runtime window icon on Windows and Linux |
+| `hicolor/scalable/apps/io.github.smozaff.mozaffcells.svg` | Linux scalable icon |
 | `LICENSE.txt` | MIT OR Apache-2.0 |
 
-The app ID is `ai.storyteller.gridcraft`. It's used for the hicolor icon names, the Wayland app
-ID and `packaging/linux/ai.storyteller.gridcraft.desktop`.
+The app ID is `io.github.smozaff.mozaffcells`. It's used for the hicolor icon names, the Wayland app
+ID and `packaging/linux/io.github.smozaff.mozaffcells.desktop`.
 
 ## Regenerate
 
@@ -56,7 +56,7 @@ Edit `gridcraft.svg`, then run `packaging/icons.sh`. It needs `resvg`, and `icon
 The nightly (`nightly-v1`) derivatives keep the artwork, geometry and the Mac padding unchanged and
 change only the field colour: `#1f9d55` in the stable icon, `#14532d` in
 `gridcraft-nightly.svg`. There is no letter, badge or crescent; the app and the Launcher name the
-channel in text (`GridCraft Nightly`, the `ai.storyteller.gridcraft.nightly-v1` window id).
+channel in text (`MozaffCells Nightly`, the `io.github.smozaff.mozaffcells.nightly-v1` window id).
 
 `gridcraft-nightly.svg` is the vector master. `packaging/nightly-icons.py` renders every frame from
 it at its own size (never an upscale) and packs the nine-frame ICO and the eleven-slot ICNS; it

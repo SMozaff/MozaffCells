@@ -1,6 +1,6 @@
 {
   "id": "gridcraft",
-  "name": "GridCraft",
+  "name": "MozaffCells",
   "upgradeCode": "666FA027-A964-4973-9523-D753705AA635",
   "sources": [
     "gridcraft.wxs"
@@ -17,131 +17,131 @@
       "-1",
       "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\gridcraft.exe",
       "",
-      "[#GridcraftExe]"
+      "[#MozaffcellsExe]"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.Workbook",
+      "Software\\Classes\\MozaffCells.Workbook",
       "",
-      "GridCraft Workbook"
+      "MozaffCells Workbook"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.Workbook\\DefaultIcon",
+      "Software\\Classes\\MozaffCells.Workbook\\DefaultIcon",
       "",
-      "\"[#GridcraftExe]\",0"
+      "\"[#MozaffcellsExe]\",0"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.Workbook\\shell\\open\\command",
+      "Software\\Classes\\MozaffCells.Workbook\\shell\\open\\command",
       "",
-      "\"[#GridcraftExe]\" \"%1\""
+      "\"[#MozaffcellsExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.TextData",
+      "Software\\Classes\\MozaffCells.TextData",
       "",
-      "GridCraft Text Data"
+      "MozaffCells Text Data"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.TextData\\DefaultIcon",
+      "Software\\Classes\\MozaffCells.TextData\\DefaultIcon",
       "",
-      "\"[#GridcraftExe]\",0"
+      "\"[#MozaffcellsExe]\",0"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.TextData\\shell\\open\\command",
+      "Software\\Classes\\MozaffCells.TextData\\shell\\open\\command",
       "",
-      "\"[#GridcraftExe]\" \"%1\""
+      "\"[#MozaffcellsExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.xlsx\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "MozaffCells.Workbook",
+      "MozaffCells.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.xlsm\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "MozaffCells.Workbook",
+      "MozaffCells.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.xlsb\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "MozaffCells.Workbook",
+      "MozaffCells.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.ods\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "MozaffCells.Workbook",
+      "MozaffCells.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.csv\\OpenWithProgids",
-      "GridCraft.TextData",
-      "GridCraft.TextData"
+      "MozaffCells.TextData",
+      "MozaffCells.TextData"
     ],
     [
       "-1",
       "Software\\Classes\\.tsv\\OpenWithProgids",
-      "GridCraft.TextData",
-      "GridCraft.TextData"
+      "MozaffCells.TextData",
+      "MozaffCells.TextData"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities",
+      "Software\\MozaffCells\\Capabilities",
       "ApplicationName",
-      "GridCraft"
+      "MozaffCells"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities",
+      "Software\\MozaffCells\\Capabilities",
       "ApplicationDescription",
       "Open-source spreadsheet for .xlsx, CSV and TSV files"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\MozaffCells\\Capabilities\\FileAssociations",
       ".xlsx",
-      "GridCraft.Workbook"
+      "MozaffCells.Workbook"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\MozaffCells\\Capabilities\\FileAssociations",
       ".xlsm",
-      "GridCraft.Workbook"
+      "MozaffCells.Workbook"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\MozaffCells\\Capabilities\\FileAssociations",
       ".csv",
-      "GridCraft.TextData"
+      "MozaffCells.TextData"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\MozaffCells\\Capabilities\\FileAssociations",
       ".tsv",
-      "GridCraft.TextData"
+      "MozaffCells.TextData"
     ],
     [
       "-1",
       "Software\\RegisteredApplications",
-      "GridCraft",
-      "Software\\GridCraft\\Capabilities"
+      "MozaffCells",
+      "Software\\MozaffCells\\Capabilities"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Installer",
+      "Software\\MozaffCells\\Installer",
       "DesktopShortcut",
       "[DESKTOPSHORTCUT]"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Installer",
+      "Software\\MozaffCells\\Installer",
       "DesktopShortcutComponent",
       "#1"
     ]

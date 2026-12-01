@@ -117,14 +117,14 @@ fn macros_round_trip_through_xlsx_and_json() {
     let bytes = crate::io::save_bytes(&wb, "book.xlsx").unwrap();
     let (raw, _) = gridcraft_xlsx::read_xlsx(&bytes).unwrap();
     let names = names_of(&raw);
-    assert!(names.contains(&"_gc_macro_0_0".to_string()), "{names:?}");
-    assert!(names.iter().filter(|n| n.starts_with("_gc_macro_1_")).count() >= 2, "{names:?}");
+    assert!(names.contains(&"_mc_macro_0_0".to_string()), "{names:?}");
+    assert!(names.iter().filter(|n| n.starts_with("_mc_macro_1_")).count() >= 2, "{names:?}");
     assert!(raw.names.iter().all(|n| n.hidden));
     // Saving without macros writes no macro names, even if stale ones linger.
     let mut empty = raw.clone();
     empty.macros.clear();
     let (again, _) = gridcraft_xlsx::read_xlsx(&crate::io::save_bytes(&empty, "x.xlsx").unwrap()).unwrap();
-    assert!(again.names.iter().all(|n| !n.name.starts_with("_gc_macro_")));
+    assert!(again.names.iter().all(|n| !n.name.starts_with("_mc_macro_")));
     // The JSON format keeps the field (and leaves it out when there are no macros).
     let json = String::from_utf8(crate::io::save_bytes(&wb, "book.json").unwrap()).unwrap();
     assert!(json.contains("\"macros\""));
@@ -138,10 +138,10 @@ fn hidden(name: &str, text: &str) -> DefinedName {
 
 #[test]
 fn a_visible_name_that_looks_like_macro_storage_is_left_alone() {
-    // Macro storage is hidden workbook-scope names; a visible `_gc_macro_0_0` someone defined
+    // Macro storage is hidden workbook-scope names; a visible `_mc_macro_0_0` someone defined
     // is neither read as a macro nor removed when the workbook opens.
     let mut wb = Workbook::new();
-    let name = DefinedName { hidden: false, ..hidden("_gc_macro_0_0", "x") };
+    let name = DefinedName { hidden: false, ..hidden("_mc_macro_0_0", "x") };
     wb.names.push(name.clone());
     let warnings = load(&mut wb);
     assert!(warnings.is_empty(), "{warnings:?}");
@@ -165,19 +165,19 @@ fn input_names_that_read_as_cell_references_are_refused() {
 
 #[test]
 fn a_hidden_macro_name_this_build_did_not_write_is_kept() {
-    // `_gc_macro_index_0` is not a numbered item: it is neither read nor dropped on open, and a
+    // `_mc_macro_index_0` is not a numbered item: it is neither read nor dropped on open, and a
     // save with macros keeps it beside the items written.
     let mut wb = Workbook::new();
-    let theirs = hidden("_gc_macro_index_0", "{}");
+    let theirs = hidden("_mc_macro_index_0", "{}");
     wb.names.push(theirs.clone());
     wb.macros.push(sample_macro("Totals"));
     let (raw, _) = gridcraft_xlsx::read_xlsx(&crate::io::save_bytes(&wb, "book.xlsx").unwrap()).unwrap();
     let names = names_of(&raw);
-    assert!(names.contains(&"_gc_macro_index_0".to_string()) && names.contains(&"_gc_macro_0_0".to_string()), "{names:?}");
+    assert!(names.contains(&"_mc_macro_index_0".to_string()) && names.contains(&"_mc_macro_0_0".to_string()), "{names:?}");
     let (back, warnings) = crate::io::open_bytes("book.xlsx", &crate::io::save_bytes(&wb, "book.xlsx").unwrap()).unwrap();
     assert!(warnings.is_empty(), "{warnings:?}");
     assert_eq!(back.macros, wb.macros);
-    assert_eq!(names_of(&back), ["_gc_macro_index_0"]);
+    assert_eq!(names_of(&back), ["_mc_macro_index_0"]);
 }
 
 #[test]
@@ -239,18 +239,18 @@ fn xlsx_round_trip(wb: &Workbook) -> (Vec<String>, Workbook) {
 
 #[test]
 fn a_visible_name_of_the_storage_shape_does_not_block_a_save() {
-    // The index a macro is stored under is GridCraft's choice, so a person's own visible name
+    // The index a macro is stored under is MozaffCells's choice, so a person's own visible name
     // of that shape (here in capitals: names compare without case) is stepped around, not
     // refused. Stale hidden items still go in the same pass.
     let mut wb = Workbook::new();
     wb.macros.push(sample_macro("A"));
     wb.macros.push(sample_macro("B"));
-    wb.names.push(visible("_GC_MACRO_0_0"));
-    wb.names.push(hidden("_gc_macro_7_0", "stale"));
+    wb.names.push(visible("_MC_MACRO_0_0"));
+    wb.names.push(hidden("_mc_macro_7_0", "stale"));
     let (raw, back) = xlsx_round_trip(&wb);
-    assert_eq!(raw, ["_GC_MACRO_0_0", "_gc_macro_1_0", "_gc_macro_2_0"]);
+    assert_eq!(raw, ["_MC_MACRO_0_0", "_mc_macro_1_0", "_mc_macro_2_0"]);
     assert_eq!(back.macros, wb.macros, "both macros, in their order");
-    assert_eq!(back.names, vec![visible("_GC_MACRO_0_0")], "the person's name is kept as it was");
+    assert_eq!(back.names, vec![visible("_MC_MACRO_0_0")], "the person's name is kept as it was");
     assert_eq!(wb.names.len(), 2, "the open workbook is not changed by a save");
 }
 
@@ -260,39 +260,39 @@ fn a_huge_visible_index_takes_no_part_in_numbering() {
     // from 0 up, so no arithmetic depends on that number (one past the largest would overflow).
     let mut wb = Workbook::new();
     wb.macros.push(sample_macro("A"));
-    wb.names.push(visible(&format!("_gc_macro_{}_0", u64::MAX)));
-    wb.names.push(visible("_gc_macro_0_0"));
+    wb.names.push(visible(&format!("_mc_macro_{}_0", u64::MAX)));
+    wb.names.push(visible("_mc_macro_0_0"));
     let (raw, back) = xlsx_round_trip(&wb);
-    assert_eq!(raw, [format!("_gc_macro_{}_0", u64::MAX), "_gc_macro_0_0".into(), "_gc_macro_1_0".into()]);
+    assert_eq!(raw, [format!("_mc_macro_{}_0", u64::MAX), "_mc_macro_0_0".into(), "_mc_macro_1_0".into()]);
     assert_eq!(back.macros, wb.macros);
     assert_eq!(names_of(&back), names_of(&wb));
 }
 
 #[test]
 fn a_visible_legacy_name_of_the_storage_shape_is_kept() {
-    // The stash reads a legacy `_sc_<key>` name as data whether or not it is hidden, so writing
-    // key `macro_0` would remove a person's visible `_sc_macro_0`. That key is stepped around too.
+    // The stash reads a legacy `_mc_legacy_<key>` name as data whether or not it is hidden, so writing
+    // key `macro_0` would remove a person's visible `_mc_legacy_macro_0`. That key is stepped around too.
     let mut wb = Workbook::new();
     wb.macros.push(sample_macro("A"));
-    wb.names.push(visible("_sc_macro_0"));
+    wb.names.push(visible("_mc_legacy_macro_0"));
     let (raw, back) = xlsx_round_trip(&wb);
-    assert_eq!(raw, ["_sc_macro_0", "_gc_macro_1_0"]);
+    assert_eq!(raw, ["_mc_legacy_macro_0", "_mc_macro_1_0"]);
     assert_eq!(back.macros, wb.macros);
-    assert_eq!(back.names, vec![visible("_sc_macro_0")]);
+    assert_eq!(back.names, vec![visible("_mc_legacy_macro_0")]);
 }
 
 #[test]
 fn a_name_defined_after_opening_does_not_block_the_next_save() {
     // Once a file is open its macros are out of the names, so Define Name accepts a visible
-    // `_gc_macro_0_0`; the next save steps around it.
+    // `_mc_macro_0_0`; the next save steps around it.
     let mut s = crate::Session::new();
     s.execute("file.new", json!({})).unwrap();
     std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb).macros.push(sample_macro("A"));
-    s.execute("formulas.defineName", json!({"name": "_gc_macro_0_0", "refersTo": "=Sheet1!$A$1"})).unwrap();
+    s.execute("formulas.defineName", json!({"name": "_mc_macro_0_0", "refersTo": "=Sheet1!$A$1"})).unwrap();
     let (raw, back) = xlsx_round_trip(&s.doc().unwrap().wb);
-    assert_eq!(raw, ["_gc_macro_0_0", "_gc_macro_1_0"]);
+    assert_eq!(raw, ["_mc_macro_0_0", "_mc_macro_1_0"]);
     assert_eq!(back.macros.len(), 1);
-    assert_eq!(names_of(&back), ["_gc_macro_0_0"]);
+    assert_eq!(names_of(&back), ["_mc_macro_0_0"]);
 }
 
 #[test]
@@ -300,7 +300,7 @@ fn scripts_and_vba_stay_as_they_are() {
     // Automate scripts keep their own storage, and a VBA project is carried through unchanged.
     let mut wb = Workbook::new();
     let scripts = json!({"Fill": [{"command": "cell.set", "params": {"cell": "A1", "input": "x"}}]});
-    wb.names.push(hidden("_sc_scripts", &scripts.to_string()));
+    wb.names.push(hidden("_mc_legacy_scripts", &scripts.to_string()));
     wb.vba_project = Some(std::sync::Arc::new(b"\xd0\xcf\x11\xe0 synthetic vbaProject".to_vec()));
     wb.macros.push(sample_macro("Totals"));
     let bytes = crate::io::save_bytes(&wb, "book.xlsm").unwrap();
@@ -308,7 +308,7 @@ fn scripts_and_vba_stay_as_they_are() {
     // The only warning is the reader's note that the VBA project is kept and not run.
     assert!(warnings.iter().all(|w| w.contains("VBA project")), "{warnings:?}");
     assert_eq!(back.macros, wb.macros);
-    assert_eq!(names_of(&back), ["_sc_scripts"], "the scripts item is untouched");
+    assert_eq!(names_of(&back), ["_mc_legacy_scripts"], "the scripts item is untouched");
     assert_eq!(back.names[0].formula, wb.names[0].formula);
     assert_eq!(back.vba_project, wb.vba_project);
 }
@@ -316,11 +316,11 @@ fn scripts_and_vba_stay_as_they_are() {
 #[test]
 fn damaged_or_oversized_macros_are_dropped_with_a_warning() {
     let mut wb = Workbook::new();
-    wb.names.push(hidden("_gc_macro_0_0", &json!({"name": "Good"}).to_string()));
-    wb.names.push(hidden("_gc_macro_1_0", "{not json"));
-    wb.names.push(hidden("_gc_macro_2_0", &json!({"name": "Huge", "steps": vec![json!({"command": "x"}); MAX_MACRO_STEPS + 1]}).to_string()));
-    wb.names.push(hidden("_gc_macro_3_0", &json!({"name": "good"}).to_string()));
-    wb.names.push(hidden("_gc_macro_10_0", &json!({"name": "Tenth"}).to_string()));
+    wb.names.push(hidden("_mc_macro_0_0", &json!({"name": "Good"}).to_string()));
+    wb.names.push(hidden("_mc_macro_1_0", "{not json"));
+    wb.names.push(hidden("_mc_macro_2_0", &json!({"name": "Huge", "steps": vec![json!({"command": "x"}); MAX_MACRO_STEPS + 1]}).to_string()));
+    wb.names.push(hidden("_mc_macro_3_0", &json!({"name": "good"}).to_string()));
+    wb.names.push(hidden("_mc_macro_10_0", &json!({"name": "Tenth"}).to_string()));
     let bytes = gridcraft_xlsx::write_xlsx(&wb).unwrap();
     let (back, warnings) = crate::io::open_bytes("hostile.xlsx", &bytes).unwrap();
     let names: Vec<&str> = back.macros.iter().map(|m| m.name.as_str()).collect();
@@ -334,7 +334,7 @@ fn damaged_or_oversized_macros_are_dropped_with_a_warning() {
     let mut wb = Workbook::new();
     wb.macros = (0..MAX_MACROS + 5).map(|i| Macro { name: format!("M{i}"), ..Macro::default() }).collect();
     wb.macros[0].steps = vec![Step::command("x", json!({})); MAX_MACRO_STEPS + 1];
-    // Written as another program would: a GridCraft save refuses a macro that fails `check`.
+    // Written as another program would: a MozaffCells save refuses a macro that fails `check`.
     let bytes = serde_json::to_vec(&wb).unwrap();
     let (back, warnings) = crate::io::open_bytes("many.json", &bytes).unwrap();
     // Only the first MAX_MACROS entries are read, as in xlsx.
@@ -348,7 +348,7 @@ fn damaged_or_oversized_macros_are_dropped_with_a_warning() {
     assert!(err.contains("too large"), "{err}");
     let mut wb = Workbook::new();
     wb.macros.push(Macro { name: "Huge".into(), steps: vec![Step::command("cell.set", json!({"input": huge}))], ..Macro::default() });
-    // Written as another program would: a GridCraft save refuses a macro that fails `check`.
+    // Written as another program would: a MozaffCells save refuses a macro that fails `check`.
     let bytes = serde_json::to_vec(&wb).unwrap();
     let (back, warnings) = crate::io::open_bytes("huge.json", &bytes).unwrap();
     assert!(back.macros.is_empty() && warnings[0].starts_with("1 macro "), "{warnings:?}");
@@ -386,7 +386,7 @@ fn json_field_macros_get_the_name_check_too() {
     let mut wb = Workbook::new();
     wb.macros.push(Macro { name: "a\nb".into(), ..Macro::default() });
     wb.macros.push(Macro { name: "Fine".into(), ..Macro::default() });
-    // Written as another program would: a GridCraft save refuses a macro that fails `check`.
+    // Written as another program would: a MozaffCells save refuses a macro that fails `check`.
     let bytes = serde_json::to_vec(&wb).unwrap();
     let (back, warnings) = crate::io::open_bytes("ctl.json", &bytes).unwrap();
     let names: Vec<&str> = back.macros.iter().map(|m| m.name.as_str()).collect();
@@ -423,14 +423,14 @@ fn many_hidden_macro_names_are_read_in_one_pass() {
     let mut wb = Workbook::new();
     let items = 20_000;
     for i in 0..items {
-        wb.names.push(hidden(&format!("_gc_macro_{i}_0"), "{not json"));
+        wb.names.push(hidden(&format!("_mc_macro_{i}_0"), "{not json"));
     }
-    wb.names.push(hidden("_gc_other_0", "kept"));
+    wb.names.push(hidden("_mc_other_0", "kept"));
     let start = std::time::Instant::now();
     let warnings = load(&mut wb);
     let took = start.elapsed();
     assert!(wb.macros.is_empty());
-    assert_eq!(names_of(&wb), ["_gc_other_0"]);
+    assert_eq!(names_of(&wb), ["_mc_other_0"]);
     assert!(warnings.len() == 1 && warnings[0].starts_with(&format!("{items} macros")), "{warnings:?}");
     assert!(took < std::time::Duration::from_secs(3), "{took:?}");
 }
@@ -497,7 +497,7 @@ fn a_macro_in_a_newer_format_is_kept_unread_and_saved_back_unchanged() {
     // Hidden names in xlsx.
     let mut wb = Workbook::new();
     for (i, m) in [&future, &current, &missing].into_iter().enumerate() {
-        wb.names.push(hidden(&format!("_gc_macro_{i}_0"), &m.to_string()));
+        wb.names.push(hidden(&format!("_mc_macro_{i}_0"), &m.to_string()));
     }
     let bytes = gridcraft_xlsx::write_xlsx(&wb).unwrap();
     let (back, warnings) = crate::io::open_bytes("book.xlsx", &bytes).unwrap();
@@ -519,19 +519,19 @@ fn kept_macros_share_the_save_limits_and_the_numbering() {
     let (mut wb, warnings) = crate::io::open_bytes("book.json", file.to_string().as_bytes()).unwrap();
     assert_eq!(*wb.macros_unread, [newer("Kept")]);
     assert_eq!(warnings.len(), 2, "one kept, one left out: {warnings:?}");
-    wb.names.push(visible("_gc_macro_1_0"));
+    wb.names.push(visible("_mc_macro_1_0"));
     let (raw, back) = {
         let bytes = crate::io::save_bytes(&wb, "book.xlsx").unwrap();
         let raw = names_of(&gridcraft_xlsx::read_xlsx(&bytes).unwrap().0);
         (raw, crate::io::open_bytes("book.xlsx", &bytes).unwrap().0)
     };
-    assert_eq!(raw, ["_gc_macro_1_0", "_gc_macro_0_0", "_gc_macro_2_0"]);
+    assert_eq!(raw, ["_mc_macro_1_0", "_mc_macro_0_0", "_mc_macro_2_0"]);
     assert_eq!((back.macros.len(), back.macros_unread.len()), (1, 1));
     // Past the limit the rest are left out; and when a JSON file's list is full, an unread item
     // it also holds in hidden names is the one left out: readable macros come first.
     list = (0..MAX_MACROS).map(|i| json!({"name": format!("M{i}")})).collect();
     let mut with_item = Workbook::new();
-    with_item.names.push(hidden("_gc_macro_0_0", &newer("InNames").to_string()));
+    with_item.names.push(hidden("_mc_macro_0_0", &newer("InNames").to_string()));
     let mut file: serde_json::Value = serde_json::from_slice(&crate::io::save_bytes(&with_item, "book.json").unwrap()).unwrap();
     for extra in [None, Some(newer("Over"))] {
         file["macros"] = json!(list.iter().cloned().chain(extra).collect::<Vec<_>>());
@@ -715,7 +715,7 @@ fn the_storage_rules_hold_together_through_both_formats() {
     let newer = json!({"name": "Kept", "v": MACRO_VERSION + 1, "fromALaterBuild": true});
     let broken = json!({"name": "Broken", "inputs": [{"name": "Input", "rows": [5, 2]}]});
     let mut start = Workbook::new();
-    start.names.push(visible("_gc_macro_0_0"));
+    start.names.push(visible("_mc_macro_0_0"));
     let mut file: serde_json::Value = serde_json::from_slice(&crate::io::save_bytes(&start, "book.json").unwrap()).unwrap();
     file["macros"] = json!([newer, broken, {"name": "Good"}]);
     let (wb, warnings) = crate::io::open_bytes("book.json", file.to_string().as_bytes()).unwrap();
@@ -723,7 +723,7 @@ fn the_storage_rules_hold_together_through_both_formats() {
     let expect = |wb: &Workbook, how: &str| {
         assert_eq!(wb.macros.iter().map(|m| m.name.as_str()).collect::<Vec<_>>(), ["Good"], "{how}");
         assert_eq!(*wb.macros_unread, std::slice::from_ref(&newer), "{how}");
-        assert_eq!(names_of(wb), ["_gc_macro_0_0"], "{how}");
+        assert_eq!(names_of(wb), ["_mc_macro_0_0"], "{how}");
     };
     expect(&wb, "opened");
     for formats in [["book.xlsx", "book.json"], ["book.json", "book.xlsx"]] {
@@ -736,5 +736,5 @@ fn the_storage_rules_hold_together_through_both_formats() {
         }
     }
     let bytes = crate::io::save_bytes(&wb, "book.xlsx").unwrap();
-    assert_eq!(names_of(&gridcraft_xlsx::read_xlsx(&bytes).unwrap().0), ["_gc_macro_0_0", "_gc_macro_1_0", "_gc_macro_2_0"]);
+    assert_eq!(names_of(&gridcraft_xlsx::read_xlsx(&bytes).unwrap().0), ["_mc_macro_0_0", "_mc_macro_1_0", "_mc_macro_2_0"]);
 }

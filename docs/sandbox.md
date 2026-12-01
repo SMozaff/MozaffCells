@@ -2,7 +2,7 @@
 
 > **Last updated:** 2026-11-12 · **Change:** minor (no signals to another process on Linux, not even indirectly: `fcntl`'s notification commands and the socket ioctls that do the same are refused; earlier: no file changes by any route on Linux: Landlock's truncation right is required, and seccomp refuses what Landlock has no right for; earlier: more is refused on Linux: other processes, System V and POSIX queues, the terminal; earlier: first version: the `sandbox` crate and `gridcraft-cli sandbox-check`)
 
-The sandbox is the layer GridCraft is to run code it doesn't trust in, such as a workbook's
+The sandbox is the layer MozaffCells is to run code it doesn't trust in, such as a workbook's
 Python cells: a separate process that confines itself before the code starts. Here only
 `gridcraft-cli sandbox-check` starts it, and Python cells don't run ([architecture.md](architecture.md),
 Python cells). The crate is `crates/sandbox`, layer 0.
@@ -11,7 +11,7 @@ checked, and where it is available.
 
 ## Threat model
 
-The code is a program GridCraft doesn't trust, which may come from anyone. It runs with the person's
+The code is a program MozaffCells doesn't trust, which may come from anyone. It runs with the person's
 user account. Without a sandbox it could read and change the person's files, use the network and start
 other programs. The sandbox's job is that it can do none of these:
 
@@ -182,5 +182,5 @@ Without a program it runs a confined copy of itself that tries each denied actio
 listing the home directory, and two that must still work (a thread, reading an allowed file). It
 prints one line per attempt. With a program it runs that program confined. Exit status 0 means
 everything is as required, and 1 not, including a launch the launcher refused (for example on a
-Linux kernel without Landlock, or older than 6.2). 2 means GridCraft has no sandbox for this kind of system at all
+Linux kernel without Landlock, or older than 6.2). 2 means MozaffCells has no sandbox for this kind of system at all
 (Windows, FreeBSD, an architecture other than x86_64 or aarch64, macOS without `sandbox-exec`).

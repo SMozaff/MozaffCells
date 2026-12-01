@@ -1,5 +1,5 @@
 use super::{
-    CUSTOM_SUBTOTALS, CellRef, Ctx, DateSystem, EXT_GC_DATA_FIELD, EXT_X14_FIELD, EXT_X14_TABLE, EXT_XPDL_TABLE, El, HashMap, IoError, MAX_FIELDS,
+    CUSTOM_SUBTOTALS, CellRef, Ctx, DateSystem, EXT_MC_DATA_FIELD, EXT_X14_FIELD, EXT_X14_TABLE, EXT_XPDL_TABLE, El, HashMap, IoError, MAX_FIELDS,
     PivotCalcField, PivotDateGroup, PivotField, PivotFilter, PivotFunc, PivotLayout, PivotScopeItem, PivotShowAs, PivotSort, PivotTable, PivotValue,
     RangeRef, VALUES_FIELD, abs_range, func_caption, func_from, number_to_text, quote_sheet, serial_from_iso_ymd,
 };
@@ -34,7 +34,7 @@ struct CacheIn {
     kept: Option<KeptSource>,
 }
 
-/// Where the data of a PivotTable GridCraft keeps unchanged (doesn't model) comes from.
+/// Where the data of a PivotTable MozaffCells keeps unchanged (doesn't model) comes from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum KeptSource {
     /// A range or name in another workbook.
@@ -55,7 +55,7 @@ impl KeptSource {
     }
 }
 
-/// A PivotTable GridCraft doesn't model (its data is in another workbook, a data connection or
+/// A PivotTable MozaffCells doesn't model (its data is in another workbook, a data connection or
 /// the Data Model), kept unchanged for saving.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ExternalPivot {
@@ -306,7 +306,7 @@ fn x14_ext<'a>(e: &'a El, uri: &str) -> Option<&'a El> {
 
 /// A pivot field's sort by value, from its `<autoSortScope>`: the data field (dataFields
 /// position) the scope's Values reference (`4294967294`) names, and the other references as
-/// (cache field, index into that field's `<items>`). `Err(())` for a scope GridCraft can't
+/// (cache field, index into that field's `<items>`). `Err(())` for a scope MozaffCells can't
 /// represent (a reference naming no item or several).
 type AutoSort = Result<(usize, Vec<(usize, usize)>), ()>;
 
@@ -545,10 +545,10 @@ fn read_table(cx: &mut Ctx<'_>, x: &El, cache: &CacheIn, id: u32) -> Option<Pivo
                 }),
             };
             let exts = || d.child("extLst").into_iter().flat_map(|l| l.kids("ext"));
-            // GridCraft's marker for a Distinct Count written as Count; ignored when the subtotal
+            // MozaffCells's marker for a Distinct Count written as Count; ignored when the subtotal
             // was changed to something else since.
             let distinct = exts()
-                .filter(|e| e.attr("uri") == Some(EXT_GC_DATA_FIELD))
+                .filter(|e| e.attr("uri") == Some(EXT_MC_DATA_FIELD))
                 .filter_map(|e| e.child("summary"))
                 .any(|e| e.attr("func") == Some("distinctCount"));
             let func = if distinct && func == PivotFunc::Count { PivotFunc::DistinctCount } else { func };

@@ -452,7 +452,7 @@ fn a_confined_program_inherits_no_secrets() {
     let env = if Path::new("/usr/bin/env").exists() { "/usr/bin/env" } else { "/bin/env" };
     let o = Command::new(env!("CARGO_BIN_EXE_gridcraft-cli"))
         .args(["sandbox-check", "--", env])
-        .env("GRIDCRAFT_CONTROL_TOKEN", "secret-token")
+        .env("MOZAFFCELLS_CONTROL_TOKEN", "secret-token")
         .env("AWS_SECRET_ACCESS_KEY", "secret-key")
         .env("LANG", "en_US.UTF-8")
         .output()

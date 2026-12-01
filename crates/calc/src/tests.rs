@@ -2677,7 +2677,7 @@ fn n_lifts_over_a_computed_array_but_reads_the_first_cell_of_a_range() {
 #[test]
 fn a_dynamic_array_of_one_value_still_anchors_a_spill() {
     // In Excel a dynamic-array formula anchors a spill range even while its result is a single
-    // value, so `C1#` is the 1 x 1 range and ROWS/SUM/COUNT of it work. GridCraft gave #REF!
+    // value, so `C1#` is the 1 x 1 range and ROWS/SUM/COUNT of it work. MozaffCells gave #REF!
     // (and COUNT 0), so every formula counting a filtered list broke the moment the list had
     // exactly one entry (#1491). Values and cells follow the reported fixture.
     let mut t = T::new();
@@ -3202,9 +3202,9 @@ fn overlapping_spill_edit_sequences_match_a_full_recalc() {
     // Random short edit sequences on a small grid of arrays that run into each other (sizes from
     // shared cells, so one edit resizes several at once), with constants and clears in their way.
     // After every edit the incremental result must equal a full recalc of the same workbook.
-    let seeds: u64 = std::env::var("GRIDCRAFT_SPILL_SEEDS").ok().and_then(|v| v.parse().ok()).unwrap_or(200);
-    let steps: usize = std::env::var("GRIDCRAFT_SPILL_STEPS").ok().and_then(|v| v.parse().ok()).unwrap_or(20);
-    let only: Option<u64> = std::env::var("GRIDCRAFT_SPILL_SEED").ok().and_then(|v| v.parse().ok());
+    let seeds: u64 = std::env::var("MOZAFFCELLS_SPILL_SEEDS").ok().and_then(|v| v.parse().ok()).unwrap_or(200);
+    let steps: usize = std::env::var("MOZAFFCELLS_SPILL_STEPS").ok().and_then(|v| v.parse().ok()).unwrap_or(20);
+    let only: Option<u64> = std::env::var("MOZAFFCELLS_SPILL_SEED").ok().and_then(|v| v.parse().ok());
     let next = |state: &mut u64| {
         *state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut z = *state;

@@ -555,7 +555,7 @@ fn cache_xml(c: &Cache, records_rid: Option<&str>, sys: DateSystem, refresh_on_l
     if refresh_on_load {
         s.push_str(" refreshOnLoad=\"1\"");
     }
-    s.push_str(" refreshedBy=\"GridCraft\" createdVersion=\"6\" refreshedVersion=\"6\" minRefreshableVersion=\"3\">");
+    s.push_str(" refreshedBy=\"MozaffCells\" createdVersion=\"6\" refreshedVersion=\"6\" minRefreshableVersion=\"3\">");
     let _ = write!(s, "<cacheSource type=\"worksheet\">{}</cacheSource>", c.source_xml);
     let _ = write!(s, "<cacheFields count=\"{}\">", c.fields.len());
     for f in &c.fields {
@@ -1018,7 +1018,7 @@ fn write_data_fields(s: &mut String, c: &Cache, layout: &PivotTableLayout<'_>, f
             let _ = write!(ext, "<ext uri=\"{EXT_X14_DATA_FIELD}\" xmlns:x14=\"{NS_X14}\"><x14:dataField pivotShowAs=\"rankDescending\"/></ext>");
         }
         if value.func == PivotFunc::DistinctCount {
-            let _ = write!(ext, "<ext uri=\"{EXT_GC_DATA_FIELD}\" xmlns:gc=\"{NS_GC}\"><gc:summary func=\"distinctCount\"/></ext>");
+            let _ = write!(ext, "<ext uri=\"{EXT_MC_DATA_FIELD}\" xmlns:gc=\"{NS_MC}\"><gc:summary func=\"distinctCount\"/></ext>");
         }
         if ext.is_empty() {
             s.push_str("/>");

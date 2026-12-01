@@ -22,7 +22,7 @@ merged. Those locales retain their existing formula fallback; this change adds o
 
 ## Preserve array evaluation when exporting formulas (#64)
 
-GridCraft evaluates ordinary formulas with array semantics even when the final result occupies one cell. XLSX export marks actual spills and formulas whose results may differ under legacy implicit intersection as dynamic, using the spill range or a single-cell array reference. Legacy CSE array ranges keep their existing representation.
+MozaffCells evaluates ordinary formulas with array semantics even when the final result occupies one cell. XLSX export marks actual spills and formulas whose results may differ under legacy implicit intersection as dynamic, using the spill range or a single-cell array reference. Legacy CSE array ranges keep their existing representation.
 
 The exporter inspects the parsed formula without evaluating it. It distinguishes range-taking functions such as `SUM` from scalar arguments and operators: `SUM(A1:A3)` and `A1*2` stay ordinary, while `SUM(A1:A3*B1:B3)` and `SQRT(A1:A3)` retain array evaluation. Legacy array-aware contexts such as `SUMPRODUCT` do not need an extra marker. Explicit `@` scalarizes its result without hiding array-sensitive operations inside it.
 
@@ -83,7 +83,7 @@ steps, so the wheel and the buttons now step differently. Whether they should sh
 
 ## Equations are laid out by RaTeX, behind a guard
 
-GridCraft lays equations out with RaTeX (`ratex-parser`, `ratex-layout`, `ratex-types`,
+MozaffCells lays equations out with RaTeX (`ratex-parser`, `ratex-layout`, `ratex-types`,
 `ratex-font`, MIT), pinned exactly at 0.1.14. The gate that chose it, rather than an in-house
 LaTeX subset:
 
@@ -125,7 +125,7 @@ cached on the shape; painting (egui and PDF) reads only that cache, so nothing i
 can reach RaTeX. On the web build (`wasm32-unknown-unknown`) a panic aborts instead of unwinding,
 so there the caps and the fuzzed input space are the protection. `crates/math/tests/gate.rs` re-runs a smaller, deterministic version of the
 gate on every test run, so a version bump has to pass it. RaTeX positions glyphs with KaTeX
-font metrics; GridCraft never bundles the KaTeX fonts, so glyphs are drawn with system fonts
+font metrics; MozaffCells never bundles the KaTeX fonts, so glyphs are drawn with system fonts
 and a glyph no font has is drawn as a `[?]` box.
 
 ## Number formats widen columns that weren't sized by hand (#1077)
@@ -147,17 +147,17 @@ workbooks:
   that AutoFit or a number format set. Only `customWidth` without `bestFit` is read as set by hand: a
   width with no flags, `bestFit` alone, or both, keeps widening after the file is opened again.
 
-`LineInfo::custom`, already used for rows set by hand, now marks columns set by hand too; GridCraft
+`LineInfo::custom`, already used for rows set by hand, now marks columns set by hand too; MozaffCells
 writes and reads the two flags as Excel does. In `.xls`, COLINFO's fUserSet marks a column set by
 hand; the shared craft-xls reader does not report fBestFit, so a `.xls` width with both flags also
 counts as set by hand.
-Files that earlier GridCraft versions saved have `customWidth` without `bestFit` on every stored
+Files that earlier MozaffCells versions saved have `customWidth` without `bestFit` on every stored
 width, so those columns open as set by hand and keep their width.
 
 The engine has no font metrics, so the width is the same estimate AutoFit Column Width uses, which
 errs on the wide side; a UI test checks that the real font then draws the number, not `####`.
 Excel doesn't widen when a value is entered into a cell that already has the format (observed through
-the `Value` property: the cell shows `####`), and neither does GridCraft. Typing into such a cell
+the `Value` property: the cell shows `####`), and neither does MozaffCells. Typing into such a cell
 wasn't observed.
 
 ## CSV: Excel's `sep=` first line (#1446)
@@ -172,7 +172,7 @@ is data. `sep="` splits at the quotes, so nothing is quoted. (#1446 measured `se
 Excel for Microsoft 365, de-DE; this build drops it.)
 
 A delimiter given by the caller wins and the line stays data, so a `.tsv`/`.txt` file (read with
-tabs) keeps it. Saving: Excel writes its list separator and drops the line. GridCraft saves a CSV
+tabs) keeps it. Saving: Excel writes its list separator and drops the line. MozaffCells saves a CSV
 with the separator it was read with, so it keeps a named `,` `;` or tab only when detection picks
 it again on reopening; otherwise (`|`, or `sep=;` over text with as many commas) it saves commas.
 Saving drops quotes a field no longer needs, so the written text can still read differently

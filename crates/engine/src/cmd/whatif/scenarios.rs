@@ -6,7 +6,7 @@ use super::{
 // ---------------------------------------------------------------- scenarios
 
 /// Hidden workbook-scope name holding the scenarios as a quoted JSON string.
-pub(crate) const SCENARIO_NAME: &str = "_sc_scenarios";
+pub(crate) const SCENARIO_NAME: &str = "_mc_legacy_scenarios";
 
 const MAX_SCENARIO_CELLS: usize = 32;
 
@@ -70,7 +70,7 @@ fn store_scenarios(wb: &mut Workbook, list: &[Scenario]) {
             .map(|c| format!("\"{}\"", c.iter().collect::<String>().replace('"', "\"\"")))
             .collect::<Vec<_>>()
             .join("&"),
-        comment: "GridCraft Scenario Manager data".into(),
+        comment: "MozaffCells Scenario Manager data".into(),
         hidden: true,
     });
 }
