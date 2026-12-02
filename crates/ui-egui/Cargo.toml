@@ -11,7 +11,7 @@ workspace = true
 [dependencies]
 # The UI runtime that hosts this egui UI (`src/framework.rs`) and the framework dialogs, from the
 # one craft-libs revision every craft-libs dependency uses (see the root Cargo.toml).
-craft-ui = { git = "https://github.com/SMozaff/craftlibs", rev = "327bacfd29927217aed94c52b9057841ef9d85c8" }
+craft-ui = { git = "https://github.com/SMozaff/craftlibs", rev = "955e669e4b112b0c487fb4d71b7a4dd139825b02" }
 craft-behavior = { workspace = true }
 craft-host = { workspace = true }
 craft-keymap = { workspace = true }

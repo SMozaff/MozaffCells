@@ -21,8 +21,7 @@ Exactly three colours:
 | MozaffCells green (app colour, **proposed**) | `#1f9d55` | The full-bleed field and the header cells |
 
 The app colour is a proposal pending the owner's approval: MozaffCells green `#1f9d55`, with ink
-(darker) variant `#147a40` for text and accents on light backgrounds. It differs from
-DesignCraft's `#7bb51c`.
+(darker) variant `#147a40` for text and accents on light backgrounds.
 
 ## Geometry
 

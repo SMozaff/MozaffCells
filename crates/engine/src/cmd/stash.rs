@@ -272,6 +272,10 @@ fn item_of(n: &DefinedName) -> Option<(&str, Option<u64>)> {
 
 /// `_mc_<key>_<k>` → (`key`, `Some(k)`); `_mc_legacy_<key>` → (`key`, `None`).
 fn parse_name(name: &str) -> Option<(&str, Option<u64>)> {
+    // The legacy prefix starts with the current one, so test the longer prefix first.
+    if let Some(k) = strip_prefix_ci(name, LEGACY_PREFIX).filter(|k| !k.is_empty()) {
+        return Some((k, None));
+    }
     if let Some(rest) = strip_prefix_ci(name, PREFIX) {
         let (key, k) = rest.rsplit_once('_')?;
         // Only the chunk number as `set` writes it: `_mc_watch_00` is someone else's name, not
@@ -282,7 +286,7 @@ fn parse_name(name: &str) -> Option<(&str, Option<u64>)> {
         }
         return k.parse().ok().map(|i| (key, Some(i)));
     }
-    strip_prefix_ci(name, LEGACY_PREFIX).filter(|k| !k.is_empty()).map(|k| (k, None))
+    None
 }
 
 fn strip_prefix_ci<'a>(s: &'a str, prefix: &str) -> Option<&'a str> {

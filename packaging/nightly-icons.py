@@ -170,7 +170,7 @@ def write_provenance(renderer):
     outputs = ("mozaffcells-nightly.png", "mozaffcells-nightly-1024.png", "mozaffcells-nightly.ico", "mozaffcells-nightly.icns")
     provenance = {
         "title": "MozaffCells nightly deep-background icons",
-        "author": "@skylartaylor",
+        "author": "Soheil Mozaffari",
         "license": "MIT OR Apache-2.0",
         "inputs": [
             {"path": "assets/app-icon/mozaffcells-nightly.svg", "sha256": digest(SVG), "purpose": "vector master for every frame"},
