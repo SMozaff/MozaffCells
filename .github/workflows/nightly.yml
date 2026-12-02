@@ -23,11 +23,11 @@ jobs:
       actions: read
       attestations: write
       id-token: write
-    uses: storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@main
     with:
       tooling-revision: main
       app-name: mozaffcells
-      manual-actors: '["bflatastic","dylanmtaylor","echelon","FredApps","skylartaylor"]'
+      manual-actors: '["SMozaff"]'
       craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
       # One producer run builds every listed platform for one all-or-nothing release. The pin is the
       # craft-common-actions main commit that merged 8389cad8 (#375, the signer Windows fix).

@@ -34,7 +34,7 @@ jobs:
       checks: read
       attestations: write
       id-token: write
-    uses: storytold/craft-common-actions/.github/workflows/nightly-release.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/nightly-release.yml@main
     with:
       tooling-revision: main
       app-name: mozaffcells

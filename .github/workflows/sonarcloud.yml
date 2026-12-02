@@ -17,8 +17,10 @@ concurrency:
 jobs:
   sonarcloud:
     # Tracked at @main so org-wide CI improvements propagate without PR churn.
-    uses: storytold/craft-common-actions/.github/workflows/sonarcloud.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/sonarcloud.yml@main
     with:
+      # SonarCloud project keys are case-sensitive; the repository name is MozaffCells.
+      project-key: smozaff_mozaffcells
       # Match the main CI gate so coverage exercises every glyph-sensitive UI case.
       fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
     secrets: inherit

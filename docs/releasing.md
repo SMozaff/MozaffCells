@@ -152,7 +152,7 @@ the MSI, and zips a portable build.
   still needs a Windows desktop check; previews alone do not establish that behavior.
 - **Signing:** `packaging/windows/sign.ps1` uses `signtool` with SHA-256 and an RFC 3161
   timestamp, from a `.pfx` (`WINDOWS_CERTIFICATE*`) if present, otherwise **Azure Trusted
-  Signing** (`AZURE_*`, the storytold setup). With neither it warns and leaves files unsigned.
+  Signing** (`AZURE_*`, the SMozaff setup). With neither it warns and leaves files unsigned.
 
 Locally on Windows: `dotnet tool install -g wix --version 5.0.2`, then
 `pwsh packaging/windows/package.ps1 -Arch x64`.
@@ -215,20 +215,19 @@ shows a `::warning::`. Never store these as org- or repo-level Actions secrets (
 | `APPLE_ID` | Apple ID used by `notarytool` |
 | `APPLE_PASSWORD` | app-specific password for that Apple ID |
 | `APPLE_TEAM_ID` | `REPLACE_WITH_YOUR_VALUE` |
-| `WINDOWS_CERTIFICATE`, `WINDOWS_CERTIFICATE_PASSWORD` | `.pfx` signing (unused by storytold; Azure is used) |
+| `WINDOWS_CERTIFICATE`, `WINDOWS_CERTIFICATE_PASSWORD` | `.pfx` signing (unused by SMozaff; Azure is used) |
 | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` | service principal for Azure Trusted Signing |
 | `AZURE_SIGNING_ENDPOINT` | `https://REPLACE_WITH_YOUR_AZURE_ENDPOINT` |
 | `AZURE_SIGNING_ACCOUNT`, `AZURE_CERT_PROFILE` | `REPLACE_WITH_YOUR_AZURE_ACCOUNT`, `REPLACE_WITH_YOUR_AZURE_PROFILE` |
 
 `GITHUB_TOKEN` creates the release; only the final job gets `contents: write`.
 
-The repository setup commands, run by an org
-admin. Done for SMozaff/MozaffCells on 2026-10-07; the `release-managers` team also has write
-access to the repo, which its ruleset bypass needs.
+The repository setup commands, run by a repository
+admin. Done for SMozaff/MozaffCells; the personal account has no organization teams, so the
+ruleset bypass is the repository admin role.
 
 ```sh
 REPO=SMozaff/MozaffCells
-RMTEAM_ID=19837241   # release-managers team; `gh api orgs/storytold/teams/release-managers --jq .id`
 
 # 1a. release branch from the default branch head
 gh api repos/$REPO/git/ref/heads/release >/dev/null 2>&1 || \
@@ -240,17 +239,16 @@ printf '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_p
   | gh api --method PUT repos/$REPO/environments/release --input -
 gh api --method POST repos/$REPO/environments/release/deployment-branch-policies -f name=release -f type=branch >/dev/null 2>&1 || true
 
-# 1c. ruleset: only org admins + release-managers may create/update/delete/force-push release
+# 1c. ruleset: only the repository admin may create/update/delete/force-push release
 cat > /tmp/ruleset.json <<JSON
 { "name":"release","target":"branch","enforcement":"active",
   "conditions":{"ref_name":{"include":["refs/heads/release"],"exclude":[]}},
   "rules":[{"type":"creation"},{"type":"update"},{"type":"deletion"},{"type":"non_fast_forward"}],
-  "bypass_actors":[{"actor_id":0,"actor_type":"OrganizationAdmin","bypass_mode":"always"},
-                   {"actor_id":$RMTEAM_ID,"actor_type":"Team","bypass_mode":"always"}] }
+  "bypass_actors":[{"actor_id":5,"actor_type":"RepositoryRole","bypass_mode":"always"}] }
 JSON
 gh api --method POST repos/$REPO/rulesets --input /tmp/ruleset.json >/dev/null 2>&1 || echo "ruleset exists"
 
-# 2. sync the twelve secrets into the release environment (run in ~/secrets/storytold/)
+# 2. sync the twelve secrets into the release environment (run in ~/secrets/mozaffcells/)
 for s in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID KEYCHAIN_PASSWORD \
          AZURE_TENANT_ID AZURE_CLIENT_ID AZURE_CLIENT_SECRET AZURE_SIGNING_ENDPOINT AZURE_SIGNING_ACCOUNT AZURE_CERT_PROFILE; do
   [ -f "$s.txt" ] && gh secret set "$s" --env release --repo "$REPO" < "$s.txt" && echo "  set $s" || echo "  MISSING $s.txt"

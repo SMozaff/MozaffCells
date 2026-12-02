@@ -143,7 +143,7 @@ pub fn render_with(entries: &[Entry], marks: &str) -> String {
     let count = |v: &str| hs.iter().filter(|h| h.value == v).count();
     let no = |r: &str| hs.iter().filter(|h| h.value == "no" && h.reach == Some(r)).count();
     s += &format!(
-        "**Headless ([RFC-0052](https://github.com/storytold/craft-contrib/blob/main/rfcs/0052-headless-reach.md)): {} yes, {} no \
+        "**Headless ([RFC-0052](https://github.com/craft-contrib/blob/main/rfcs/0052-headless-reach.md)): {} yes, {} no \
          (window {}, os {}, engine-gap {}), {} partial, {} unknown.** An implemented command is `headless: yes`: it is in the \
          engine registry that `mozaffcells-cli` and the MCP server load. A missing one carries its hand mark from `HEADLESS` in \
          `xtask/src/parity.rs`, or `unknown`.\n\n",

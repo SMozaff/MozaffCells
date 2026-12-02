@@ -102,7 +102,7 @@ LAUNCHER
   install -Dm644 "$NIGHTLY_ICON" \
     "$WORK/stage/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png"
   # The manifest installs and runs the launcher; `command:` is what `flatpak run` starts.
-  sed -e "s|ai\.storyteller\.mozaffcells|$FLATPAK_ID|g" \
+  sed -e "s|io\.github\.smozaff\.mozaffcells|$FLATPAK_ID|g" \
       -e "s|^command: mozaffcells$|command: mozaffcells-nightly|" \
       -e "s|^      - install -Dm755 bin/mozaffcells-cli /app/bin/mozaffcells-cli$|&\n      - install -Dm755 bin/mozaffcells-nightly /app/bin/mozaffcells-nightly|" \
       "$HERE/flatpak/$APP_ID.bundle.yml" >"$WORK/$FLATPAK_ID.yml"

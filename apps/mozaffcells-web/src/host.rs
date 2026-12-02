@@ -1,6 +1,6 @@
 //! Host modes: a page that runs MozaffCells (as an iframe, or in its own document) opens workbooks
 //! in it and stores what it saves instead of the browser downloading. The messages and the two
-//! transports are `craft-web-host`'s (storytold/craft-libs), the same contract as the other Craft
+//! transports are `craft-web-host`'s (SMozaff/craftlibs), the same contract as the other Craft
 //! apps' bridges, with the `mozaffcells:` prefix. This module is MozaffCells's part of it.
 //!
 //! - `?host=parent` (an `<iframe>`, such as a Nextcloud app) talks to the same-origin parent over

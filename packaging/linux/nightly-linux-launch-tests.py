@@ -25,7 +25,7 @@ NIGHTLY_VERSION = "0.19.1-nightly.20261124.7.1.gabcdef012345"
 PROFILE = "mozaffcells-nightly/profile"
 # The tar launcher is the shared template rendered for this app; these are its bytes.
 TAR_PROFILE = "io.github.smozaff.mozaffcells.nightly"
-TAR_LAUNCHER_SHA256 = "da4d5c6187527b57bb3d6b9f2b8791dff71c2f3421a4116cbda3cd3314b54af7"
+TAR_LAUNCHER_SHA256 = "da32efc4eaac015f8da6d4a76ca2648c6e2e5632fbaec7ffe79ad39d322b1b24"
 
 RECORDER = """#!/bin/sh
 printf '<%s>\\n' "$@"
