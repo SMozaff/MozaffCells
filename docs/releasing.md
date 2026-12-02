@@ -275,6 +275,14 @@ PNG, the `.icns` (iconutil), the `.ico` (`cargo xtask ico`) and the hicolor PNGs
 needs `resvg`. The outputs are committed, so packaging never needs those tools. Every file has a
 row in `ATTRIBUTION.md` (`cargo xtask assets`).
 
+## Binary artwork and screenshots
+
+`packaging/macos/dmg/background.tiff` bakes its wordmark as outlined SVG paths, so neither `grep`
+nor `strings` can see it. After an identity change, regenerate both DMG files with
+`python packaging/macos/dmg/generate.py` (needs `resvg`, Pillow 12+, `ds_store` and `mac_alias`)
+and verify the result with OCR or by eye. `docs/images/*.png` are checked the same way; they show
+document names only, not a product name, so they only need re-shooting when the visible UI changes.
+
 ## Pinned dependency sources
 
 Shared crates come from immutable `rev = "<sha>"` pins (never branches), so a rebrand or a
