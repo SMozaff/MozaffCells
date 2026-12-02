@@ -476,9 +476,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "+ Add Level" => "+ Добавить уровень",
         "100% Stacked Bar" => "Нормированная линейчатая",
         "100% Stacked Column" => "Нормированная гистограмма",
-        "A clean-room, open-source, Rust-native spreadsheet." => {
-            "Электронные таблицы с открытым исходным кодом, написанные с нуля на Rust."
-        }
+        "A clean-room, open-source, Rust-native spreadsheet." => "Электронные таблицы с открытым исходным кодом, написанные с нуля на Rust.",
         "About" => "О программе",
         "Accessibility" => "Доступность",
         "Action" => "Действие",

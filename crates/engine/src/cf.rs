@@ -462,9 +462,11 @@ fn relative(f: &str, first: CellRef, c: CellRef) -> String {
         return f.to_string();
     }
     match mozaffcells_formula::parse(f.trim_start_matches('=')) {
-        Ok(e) => {
-            mozaffcells_formula::print(&mozaffcells_formula::adjust::shift_relative(e, c.row as i64 - first.row as i64, c.col as i64 - first.col as i64))
-        }
+        Ok(e) => mozaffcells_formula::print(&mozaffcells_formula::adjust::shift_relative(
+            e,
+            c.row as i64 - first.row as i64,
+            c.col as i64 - first.col as i64,
+        )),
         Err(_) => f.to_string(),
     }
 }

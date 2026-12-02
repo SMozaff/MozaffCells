@@ -233,7 +233,9 @@ pub(super) fn validation(s: &mut Session, p: &Json) -> Result<Json> {
 fn is_literal_list(f: &str) -> bool {
     f.starts_with('"')
         || (!f.contains('!')
-            && mozaffcells_formula::parse(f).map(|e| !matches!(e, mozaffcells_formula::Expr::Ref(_) | mozaffcells_formula::Expr::Name(_))).unwrap_or(true))
+            && mozaffcells_formula::parse(f)
+                .map(|e| !matches!(e, mozaffcells_formula::Expr::Ref(_) | mozaffcells_formula::Expr::Name(_)))
+                .unwrap_or(true))
 }
 
 /// A list rule's source as a file stores it. A literal list typed without quotes, as in Excel's

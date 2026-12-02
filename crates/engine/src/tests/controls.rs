@@ -755,8 +755,9 @@ fn a_formula_in_the_linked_cell_survives_a_write_of_the_value_it_shows() {
     let mut s = s();
     s.execute("cell.set", json!({"cell": "A1", "input": "10"})).unwrap();
     s.execute("cell.set", json!({"cell": "B1", "input": "=A1*2"})).unwrap();
-    let formula =
-        |s: &Session| s.doc().unwrap().wb.sheet(0).unwrap().cell(mozaffcells_core::CellRef::parse("B1").unwrap()).is_some_and(|c| c.formula.is_some());
+    let formula = |s: &Session| {
+        s.doc().unwrap().wb.sheet(0).unwrap().cell(mozaffcells_core::CellRef::parse("B1").unwrap()).is_some_and(|c| c.formula.is_some())
+    };
     assert!(formula(&s));
     // Inserting with the value the formula shows (10 * 2 = 20) writes nothing.
     let c = id(&s.execute("insert.slider", json!({"at": "D2", "link": "B1", "value": 20})).unwrap());

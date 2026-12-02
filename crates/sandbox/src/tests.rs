@@ -18,8 +18,11 @@ fn bad_policy<T: std::fmt::Debug>(r: crate::Result<T>) -> String {
 /// A directory of its own with a file in it, outside the system's temporary directory's canary.
 fn scratch() -> (Canary, PathBuf) {
     let canary = Canary::create().unwrap();
-    let dir =
-        std::env::temp_dir().canonicalize().unwrap().join(format!("mozaffcells-sandbox-test-{}-{:?}", std::process::id(), std::thread::current().id()));
+    let dir = std::env::temp_dir().canonicalize().unwrap().join(format!(
+        "mozaffcells-sandbox-test-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("data.txt"), "data").unwrap();
     (canary, dir)

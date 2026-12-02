@@ -285,7 +285,8 @@ fn moves_between_sheets() -> Result<(), Box<dyn std::error::Error>> {
     };
     assert_eq!(print(&adjust(parse("B2")?, "Source", "Source", &edge)), "#REF!");
     for (from, input, row, col, expected) in [("A:A", "$A:$A", 0, 2, "Dest!$C:$C"), ("1:1", "$1:$1", 2, 0, "Dest!$3:$3")] {
-        let mv = Edit::MoveToSheet { from: mozaffcells_core::RangeRef::parse(from).ok_or("none")?, to_sheet: "Dest".into(), to_row: row, to_col: col };
+        let mv =
+            Edit::MoveToSheet { from: mozaffcells_core::RangeRef::parse(from).ok_or("none")?, to_sheet: "Dest".into(), to_row: row, to_col: col };
         assert_eq!(print(&adjust(parse(input)?, "Source", "Source", &mv)), expected);
     }
     Ok(())

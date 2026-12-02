@@ -837,7 +837,14 @@ fn picture_copies_across_pages_stay_within_the_image_budget() {
     // A floating picture over some 20 pages, and a cell picture in the title row on every page.
     sh.images.push(Image {
         id,
-        anchor: Anchor { cell: CellRef::new(1, 1), dx: 0.0, dy: 0.0, width: 200.0, height: 19_990.0, mode: mozaffcells_model::AnchorMode::MoveAndSize },
+        anchor: Anchor {
+            cell: CellRef::new(1, 1),
+            dx: 0.0,
+            dy: 0.0,
+            width: 200.0,
+            height: 19_990.0,
+            mode: mozaffcells_model::AnchorMode::MoveAndSize,
+        },
         data: std::sync::Arc::new(png.clone()),
         mime: "image/png".into(),
         alt: String::new(),
@@ -1081,7 +1088,9 @@ fn bands_unit() {
     assert_eq!(bands(0, 1_000_000, |_| 10.0, |_| 5.0, &[], 3).len(), 3);
     let w = wrap_lines("the quick brown fox jumps", Font::Helvetica, 10.0, 50.0, TextDirection::Auto);
     assert!(w.len() >= 2);
-    assert!(w.iter().all(|l| mozaffcells_pdf::text_width_with_direction(Font::Helvetica, 10.0, &l.text, l.direction) <= 50.0 || !l.text.contains(' ')));
+    assert!(
+        w.iter().all(|l| mozaffcells_pdf::text_width_with_direction(Font::Helvetica, 10.0, &l.text, l.direction) <= 50.0 || !l.text.contains(' '))
+    );
     let w = wrap_lines("Supercalifragilistic", Font::Helvetica, 10.0, 20.0, TextDirection::Auto);
     assert!(w.len() > 2);
     let long = "abcdefghij".repeat(300);

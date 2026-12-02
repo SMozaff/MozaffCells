@@ -39,7 +39,8 @@ fn unchanged_code_keeps_its_cached_result() {
         let sh = wb.sheet_mut(0).unwrap();
         let cell = sh.cells.get_mut(mozaffcells_core::CellRef::new(0, 0)).unwrap();
         let py = std::sync::Arc::make_mut(cell.py.as_mut().unwrap());
-        py.output = Some(mozaffcells_model::PyOutput { value: Value::Number(42.0), type_name: "int".into(), preview: "42".into(), convertible: true });
+        py.output =
+            Some(mozaffcells_model::PyOutput { value: Value::Number(42.0), type_name: "int".into(), preview: "42".into(), convertible: true });
         cell.value = Value::Number(42.0);
     }
     set(&mut s, "A1", "21 * 2");

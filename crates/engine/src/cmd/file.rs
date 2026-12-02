@@ -82,7 +82,10 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
     };
     let imported =
         matches!(crate::io::FileKind::from_path(&name), Some(crate::io::FileKind::Ods | crate::io::FileKind::Xlsb | crate::io::FileKind::Xls))
-            || matches!(mozaffcells_xlsx::sniff(&bytes), mozaffcells_xlsx::Format::Ods | mozaffcells_xlsx::Format::Xlsb | mozaffcells_xlsx::Format::Xls);
+            || matches!(
+                mozaffcells_xlsx::sniff(&bytes),
+                mozaffcells_xlsx::Format::Ods | mozaffcells_xlsx::Format::Xlsb | mozaffcells_xlsx::Format::Xls
+            );
     let title = if imported {
         format!("{} (imported).xlsx", std::path::Path::new(&name).file_stem().and_then(std::ffi::OsStr::to_str).unwrap_or("Book"))
     } else {

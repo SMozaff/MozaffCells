@@ -9,7 +9,10 @@ mod craft_fonts_policy;
 /// Build script: writes generated `craft_fonts.rs`; missing or malformed optional inputs warn, while required mode reports build errors.
 fn main() {
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default()).join("credits.rs");
-    if let Err(e) = std::fs::write(&out, "// No contributor credits are compiled in (see hard rule 4 of the identity migration).\npub static TOTAL_COMMITS: u64 = 0;\n") {
+    if let Err(e) = std::fs::write(
+        &out,
+        "// No contributor credits are compiled in (see hard rule 4 of the identity migration).\npub static TOTAL_COMMITS: u64 = 0;\n",
+    ) {
         println!("cargo::warning=writing {}: {e}", out.display());
     }
     emit_craft_fonts();
@@ -132,4 +135,3 @@ fn chinese_font_rows(dir: &std::path::Path, required: bool) -> Result<Vec<craft_
         Err(e) => optional(e.to_string()),
     }
 }
-

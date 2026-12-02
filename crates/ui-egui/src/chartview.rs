@@ -620,7 +620,12 @@ fn paint_chart_data(p: &Painter, geo: &Geo, sh: &Sheet, data: &mozaffcells_engin
 /// The corner of the selected chart's values outline under `p`, with the chart and its values
 /// block. Like [`hit`], only over the cell area and while objects show; the caller asks
 /// [`hit`] first, since objects paint over the outline.
-pub fn chart_data_handle(app: &SheetApp, geo: &Geo, sh: &Sheet, p: Pos2) -> Option<(u32, mozaffcells_engine::core::RangeRef, crate::objects::Handle)> {
+pub fn chart_data_handle(
+    app: &SheetApp,
+    geo: &Geo,
+    sh: &Sheet,
+    p: Pos2,
+) -> Option<(u32, mozaffcells_engine::core::RangeRef, crate::objects::Handle)> {
     if !geo.cells.contains(p) {
         return None;
     }

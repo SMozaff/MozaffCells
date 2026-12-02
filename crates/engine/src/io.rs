@@ -309,11 +309,11 @@ fn read_plain(name: &str, bytes: &[u8], csv_as_text: bool) -> Result<(Workbook, 
         // Google Sheets' export wrapper is read as the formula inside when MozaffCells calculates it (#2871).
         let (wb, report) = mozaffcells_xlsx::read_xlsx_with(bytes, (XLSX_FUNCTIONS, &mozaffcells_calc::is_known_function as &dyn Fn(&str) -> bool))
             .map_err(|e| {
-                EngineError::Other(match (&e, mozaffcells_xlsx::oversized_part(bytes)) {
-                    (mozaffcells_xlsx::IoError::TooLarge(_), Some((part, size))) => part_too_large_message(name, &part, size),
-                    _ => format!("We can't open '{name}': {e}"),
-                })
-            })?;
+            EngineError::Other(match (&e, mozaffcells_xlsx::oversized_part(bytes)) {
+                (mozaffcells_xlsx::IoError::TooLarge(_), Some((part, size))) => part_too_large_message(name, &part, size),
+                _ => format!("We can't open '{name}': {e}"),
+            })
+        })?;
         return Ok((wb, report.warnings));
     }
     if let Some(read) = read_html_table(name, kind, bytes, csv_as_text) {

@@ -179,7 +179,8 @@ fn sorting_by_the_seeded_column_orders_the_rows() {
     h.run_steps(2);
     let d = h.state().session.active().unwrap();
     let sh = d.wb.active().unwrap();
-    let nums: Vec<i64> = (1..4).map(|r| sh.value(mozaffcells_engine::core::CellRef::new(r, 1))).filter_map(|v| v.as_f64().map(|n| n as i64)).collect();
+    let nums: Vec<i64> =
+        (1..4).map(|r| sh.value(mozaffcells_engine::core::CellRef::new(r, 1))).filter_map(|v| v.as_f64().map(|n| n as i64)).collect();
     assert_eq!(nums, vec![10, 20, 30], "sort ran on the seeded column B");
 }
 

@@ -250,7 +250,11 @@ pub(crate) fn active_spill_anchor(app: &SheetApp) -> Option<mozaffcells_engine::
     sh.spill_anchor(at)
 }
 
-fn cell_reading_order(app: &SheetApp, sheet_index: usize, cell: mozaffcells_engine::core::CellRef) -> Option<mozaffcells_engine::model::ReadingOrder> {
+fn cell_reading_order(
+    app: &SheetApp,
+    sheet_index: usize,
+    cell: mozaffcells_engine::core::CellRef,
+) -> Option<mozaffcells_engine::model::ReadingOrder> {
     let doc = app.session.active()?;
     let sheet = doc.wb.sheet(sheet_index)?;
     let cell = sheet.merge_at(cell).map_or(cell, |range| range.start);

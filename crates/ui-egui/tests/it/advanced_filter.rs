@@ -42,7 +42,10 @@ fn dialog_offers_copy_action_and_runs_unique_extract() {
     h.run_steps(6);
     assert!(h.state().dialog.is_none());
     assert!(h.state().message.is_none());
-    assert_eq!(h.state().session.active().unwrap().wb.active().unwrap().value(mozaffcells_engine::core::CellRef::parse("C3").unwrap()).display(), "B");
+    assert_eq!(
+        h.state().session.active().unwrap().wb.active().unwrap().value(mozaffcells_engine::core::CellRef::parse("C3").unwrap()).display(),
+        "B"
+    );
 }
 
 #[test]

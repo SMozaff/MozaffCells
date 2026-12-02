@@ -586,7 +586,8 @@ fn language_switch_renders_the_ribbon_and_persists() {
     assert_eq!(h.state().ui.language, Language::En);
     // The language commands are listed with the other UI commands.
     let ctx = h.ctx.clone();
-    let mozaffcells_ui_egui::control::Outcome::Done(listed) = mozaffcells_ui_egui::control::handle(h.state_mut(), &ctx, "engine.commands", &json!({}))
+    let mozaffcells_ui_egui::control::Outcome::Done(listed) =
+        mozaffcells_ui_egui::control::handle(h.state_mut(), &ctx, "engine.commands", &json!({}))
     else {
         panic!("engine.commands returns a response");
     };

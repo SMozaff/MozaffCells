@@ -429,7 +429,10 @@ mod tests {
         s.execute("insert.table", json!({"range": "A1:B2", "header": true})).unwrap();
         // An imported header can hold a number: only a structural edit would turn it back into text.
         let d = s.doc_mut().unwrap();
-        std::sync::Arc::make_mut(&mut d.wb).sheet_mut(0).unwrap().set_value(mozaffcells_core::CellRef::new(0, 0), mozaffcells_core::Value::Number(7.0));
+        std::sync::Arc::make_mut(&mut d.wb)
+            .sheet_mut(0)
+            .unwrap()
+            .set_value(mozaffcells_core::CellRef::new(0, 0), mozaffcells_core::Value::Number(7.0));
         s.execute("review.protectSheet", json!({})).unwrap();
         s.execute("review.unprotectSheet", json!({})).unwrap();
         let v = s.doc().unwrap().wb.sheet(0).unwrap().value(mozaffcells_core::CellRef::new(0, 0));

@@ -683,7 +683,11 @@ pub(crate) fn rewrite_all_formulas(wb: &mut mozaffcells_model::Workbook, target:
 }
 
 /// [`rewrite_all_formulas`] for several edits applied in order, visiting each formula once.
-pub(crate) fn rewrite_all_formulas_many(wb: &mut mozaffcells_model::Workbook, target: &str, edits: &[mozaffcells_formula::adjust::Edit]) -> Result<()> {
+pub(crate) fn rewrite_all_formulas_many(
+    wb: &mut mozaffcells_model::Workbook,
+    target: &str,
+    edits: &[mozaffcells_formula::adjust::Edit],
+) -> Result<()> {
     use mozaffcells_formula::adjust::Edit;
     let adjust_all =
         |host: &str, expr: mozaffcells_formula::Expr| edits.iter().fold(expr, |expr, e| mozaffcells_formula::adjust::adjust(expr, host, target, e));

@@ -592,7 +592,9 @@ fn shared_name_analysis_of_names_defined_by_names_matches_fresh_in_both_orders()
                     crate::array_formula::apply_legacy(&mut wb, vec![(0, vec![*c])], crate::FunctionInfo::default());
                 }
             }
-            all.iter().map(|c| mozaffcells_formula::print(&wb.sheets[0].cells.get(*c).unwrap().formula.as_ref().unwrap().expr_arc().unwrap())).collect()
+            all.iter()
+                .map(|c| mozaffcells_formula::print(&wb.sheets[0].cells.get(*c).unwrap().formula.as_ref().unwrap().expr_arc().unwrap()))
+                .collect()
         };
         let cells: Vec<(CellRef, &String)> = texts.iter().enumerate().map(|(i, t)| (CellRef::new(i as u32 + 5, 5), t)).collect();
         assert_eq!(read(&cells, true), read(&cells, false));

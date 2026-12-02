@@ -62,7 +62,8 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
 
     #[cfg(all(unix, not(target_os = "macos")))]
     {
-        let mut roots: Vec<PathBuf> = ["/usr/bin/mozaffcells", "/usr/local/bin/mozaffcells", "/opt/mozaffcells"].into_iter().map(PathBuf::from).collect();
+        let mut roots: Vec<PathBuf> =
+            ["/usr/bin/mozaffcells", "/usr/local/bin/mozaffcells", "/opt/mozaffcells"].into_iter().map(PathBuf::from).collect();
         // The stable Flatpak keeps its data in its own per-app folder.
         if let Some(home) = non_empty_abs(&env, "HOME") {
             roots.push(home.join(".var/app/io.github.smozaff.mozaffcells"));

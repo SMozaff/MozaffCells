@@ -234,7 +234,10 @@ mod tests {
             c("mozaffcells-formula", &[("mozaffcells-core", Normal, true)]),
             c("mozaffcells-functions", &[("mozaffcells-core", Normal, true), ("mozaffcells-formula", Normal, true)]),
             c("mozaffcells-model", &[("mozaffcells-formula", Normal, true)]),
-            c("mozaffcells-calc", &[("mozaffcells-model", Normal, true), ("mozaffcells-functions", Normal, true), ("mozaffcells-numfmt", Normal, true)]),
+            c(
+                "mozaffcells-calc",
+                &[("mozaffcells-model", Normal, true), ("mozaffcells-functions", Normal, true), ("mozaffcells-numfmt", Normal, true)],
+            ),
             c("mozaffcells-xlsx", &[("mozaffcells-core", Normal, true), ("mozaffcells-formula", Normal, true), ("mozaffcells-model", Normal, true)]),
             c("mozaffcells-chart", &[("mozaffcells-model", Normal, true)]),
             c("mozaffcells-engine", &[("mozaffcells-calc", Normal, true), ("mozaffcells-xlsx", Normal, true), ("mozaffcells-chart", Normal, true)]),
