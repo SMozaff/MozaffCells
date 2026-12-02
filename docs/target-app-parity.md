@@ -33,7 +33,7 @@ generated ribbon checklist is [`parity-checklist.md`](parity-checklist.md).
 
 Each tier is a subset of the one above, so its hours are too. Calibrated as in [Effort and
 calibration](#effort-and-calibration) (~6–10 h per readiness point for the remaining, verification-heavy
-work; single features measured from PRs #66, #100, #101). Parallelism: the full and mainstream
+work; single features measured from earlier implementation PRs). Parallelism: the full and mainstream
 work splits ~65–70% across 4–6 agents by area; the essentials work is mostly small fixes plus one
 long `.xls` track, so about half parallelizes (≈30–50 wall-clock hours with three agents).
 
@@ -63,7 +63,7 @@ long `.xls` track, so about half parallelizes (≈30–50 wall-clock hours with 
   89% of it is roughly **60–65% of Excel's full command surface** (estimated).
 - **Depth and readiness:** source reading (the model types in `crates/model/src/features.rs`,
   readers and writers in `crates/xlsx/src`, the evaluator), 478 `#[test]` functions, and the
-  issue tracker: 60 open issues and 50 open PRs on 2026-10-10, 82 issues filed in total.
+  pre-migration issue tracker for feature requests (not carried into this repository).
 - No cargo build or test ran for this pass (disk constraints); numbers come from source.
 
 ## Weights

@@ -34,7 +34,7 @@ semantics, XLSX persistence and UI policy remain owned by MozaffCells.
 | Item | Revision / value |
 | --- | --- |
 | MozaffCells checkout | `/home/codex/work/CraftApps/egui037-migration-20261022/mozaffcells-implementation` |
-| MozaffCells baseline SHA | `b8771d51fb4da60bd48c13cf313d6d6014dc5e66` (current `main` merge base for this migration; the earlier `ac8da7d4` release baseline is retained as historical evidence below) |
+| Pre-migration baseline SHA | `fe6d346067264710f94dd71c78042deffdf4c114` (the workspace commit the identity migration started from; the earlier `ac8da7d4` release baseline is retained as historical evidence below) |
 | Workspace version / edition / MSRV | `0.11.1`, edition 2024, declared `rust-version = "1.95"` |
 | Lockfile | `Cargo.lock`, format version 4 |
 | Current egui family | selected packages at 0.37.0 from canonical6d518fc7; `egui_extras` declared at 0.37 but unused |
@@ -1088,7 +1088,7 @@ Record the fixture builder's source hash and the exact parameters in every evide
 
 ### 9.1 Baseline before production change
 
-Record the baseline at `b8771d51fb4da60bd48c13cf313d6d6014dc5e66` with the current lock and the reviewed `craft-libs` base
+Record the baseline at `fe6d346067264710f94dd71c78042deffdf4c114` with the current lock and the reviewed `craft-libs` base
 `3832c47`; the earlier `ac8da7d4`/`d27646a5` pair stays as historical evidence only. No candidate
 numbers may be reported without a paired current baseline. Capture exact SHA, lockfile hash, features, fonts, fixture,
 OS, renderer/driver, DPI, viewport, profile, rustc, hardware and load. Use paired runs, alternate
@@ -1298,11 +1298,11 @@ print and capture measurements, and no unresolved blocking unknown above.
 
 The user clarified that reviewed plans remain local and implementation proceeds before publication. The earlier requirement to publish/land this plan first is superseded; pushes and PR publication still require explicit approval.
 
-Canonical `SMozaff/MozaffCells` `main` for this migration is `b8771d51fb4da60bd48c13cf313d6d6014dc5e66` (the checkout in
+The pre-migration canonical `SMozaff/MozaffCells` `main` is `fe6d346067264710f94dd71c78042deffdf4c114` (the checkout in
 `/home/codex/work/CraftApps/egui037-migration-20261022/mozaffcells-implementation`). The earlier
 `bdf8b8cc…` and `ac8da7d4…` SHAs and line anchors above are retained as historical review
-evidence; use `b8771d51fb4da60bd48c13cf313d6d6014dc5e66` and its exact lockfile for current-main integration and paired
-measurements. Shared `craft-libs` integration now pins canonical 25da1314; 3832c47 is its
+evidence; use `fe6d346067264710f94dd71c78042deffdf4c114` and its exact lockfile as the pre-migration
+baseline for paired measurements. Shared `craft-libs` integration now pins canonical 25da1314; 3832c47 is its
 historical integration base. The original refs remain reachable. These unpublished immutable
 pins still require an approved publication and clean remote-fetch verification.
 

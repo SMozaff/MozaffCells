@@ -275,6 +275,45 @@ PNG, the `.icns` (iconutil), the `.ico` (`cargo xtask ico`) and the hicolor PNGs
 needs `resvg`. The outputs are committed, so packaging never needs those tools. Every file has a
 row in `ATTRIBUTION.md` (`cargo xtask assets`).
 
+## Pinned dependency sources
+
+Shared crates come from immutable `rev = "<sha>"` pins (never branches), so a rebrand or a
+`cargo update` cannot silently move the workspace to a different tree. The pins live in the root
+`Cargo.toml` (and `[patch.crates-io]` for egui):
+
+| Source | Rev | Use |
+|---|---|---|
+| `SMozaff/craftlibs` | `955e669e4b112b0c487fb4d71b7a4dd139825b02` | craft-update, file-format crates, craft-mcp-server |
+| `SMozaff/craftlibs` | `36f42c1e55923f842d6ab409a7cb555d729fd066` | craft-nightly |
+| `SMozaff/egui` | `b9770908e0f304896f9658d239a7b29cf8af1564` | egui stack (`[patch.crates-io]`) |
+| `SMozaff/winit` | `a517b3846ee8457d84ee4975110bfda6797c44dc` | winit |
+| `SMozaff/vectorcraft` | `6b3a6b8788ebcb420d69449199cbdf323888d27e` | transitive, through craftlibs |
+| `SMozaff/winprint.rs` | `64e7afd4d1483512385012c340ecaaaf0f3beb7f` | printing |
+| `SMozaff/winprint.rs` | `8ae097ef941b432b0e7671b1ec3a506800e65e57` | printing (second pin) |
+| `SMozaff/craft-fonts` | `b076417b5880bd4154bd22f00695b1d28c6bea83` | CI/test font input, via `CRAFT_FONTS_DIR` |
+
+The `craft-fonts` checkout is a build input, not a Cargo dependency. `docs/egui-037-migration-plan.md`
+and `docs/egui-037-local-followups.md` record the pre-migration baseline.
+
+## Before the first release
+
+These are account, credential and artwork steps; the source tree is ready without them.
+
+- [ ] Add the release PGP key and put its fingerprint in
+      `.github/nightly-signing-policy.json` (`platforms.linux-x86_64.trust.fingerprint`), replacing
+      `REPLACE_WITH_YOUR_FINGERPRINT`.
+- [ ] Set the Apple Team ID in the same policy
+      (`platforms.macos-aarch64.trust.apple_team_id`, replacing `REPLACE_WITH_YOUR_VALUE`) and the
+      notarization credentials in the repository secrets.
+- [ ] Configure Azure Trusted Signing for Windows with publisher
+      `CN=Soheil Mozaffari, O=Soheil Mozaffari, C=IR`.
+- [ ] Create the SonarCloud organization/project `smozaff` / `smozaff_mozaffcells` and set
+      `SONAR_TOKEN`.
+- [ ] Replace the placeholder app icon with the owner's artwork (see [Icons](#icons)) and update
+      `ATTRIBUTION.md`.
+- [ ] Confirm the release-manager list (`.github/nightly-signing-policy.json`, `manual_actors`) and
+      the GitHub environment approvals.
+
 ## Checks
 
 - `.github/workflows/packaging-lint.yml` (seconds, on changes to `packaging/`, the workflows or

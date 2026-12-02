@@ -1,6 +1,6 @@
 # egui 0.37 local port — follow-ups and gates
 
-Status: local implementation on MozaffCells `b8771d51fb4da60bd48c13cf313d6d6014dc5e66` with canonical
+Status: local implementation on the pre-migration MozaffCells baseline `fe6d346067264710f94dd71c78042deffdf4c114` with canonical
 immutable dependency pins. Final managed full CI
 `egui037-mozaffcells-candidate-20261024-full-ci-queue-07` succeeded at 2026-10-24 05:21 UTC after both
 accessibility repairs: all ten stages passed, with 2,249 tests passed, none failed and one existing
