@@ -2,8 +2,8 @@
 
 use std::io::Read;
 
-use gridcraft_core::CellRef;
-use gridcraft_model::{Comment, NoteBox, NoteCorner, Workbook};
+use mozaffcells_core::CellRef;
+use mozaffcells_model::{Comment, NoteBox, NoteCorner, Workbook};
 
 use super::minimal;
 use crate::{read_xlsx, write_xlsx};

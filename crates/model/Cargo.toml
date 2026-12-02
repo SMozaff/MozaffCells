@@ -1,5 +1,5 @@
 [package]
-name = "gridcraft-model"
+name = "mozaffcells-model"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -14,11 +14,11 @@ workspace = true
 test-support = []
 
 [dependencies]
-gridcraft-core = { workspace = true }
+mozaffcells-core = { workspace = true }
 sha1 = { workspace = true }
 sha2 = { workspace = true }
-gridcraft-formula = { workspace = true }
-gridcraft-math = { workspace = true }
+mozaffcells-formula = { workspace = true }
+mozaffcells-math = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

@@ -17,7 +17,7 @@
       charts your data.
     </p>
     <p>
-      Every action is a command that the included gridcraft-cli tool and AI agents (over MCP)
+      Every action is a command that the included mozaffcells-cli tool and AI agents (over MCP)
       can run too, so workbooks can be built and checked without opening a window.
     </p>
   </description>
@@ -25,8 +25,8 @@
   <icon type="stock">io.github.smozaff.mozaffcells</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
   <url type="homepage">https://smozaff.github.io/</url>
-  <url type="bugtracker">https://github.com/storytold/gridcraft/issues</url>
-  <url type="help">https://github.com/storytold/gridcraft</url>
+  <url type="bugtracker">https://github.com/SMozaff/MozaffCells/issues</url>
+  <url type="help">https://github.com/SMozaff/MozaffCells</url>
   <categories>
     <category>Office</category>
     <category>Spreadsheet</category>
@@ -51,8 +51,8 @@
     <control>pointing</control>
   </supports>
   <provides>
-    <binary>gridcraft</binary>
-    <binary>gridcraft-cli</binary>
+    <binary>mozaffcells</binary>
+    <binary>mozaffcells-cli</binary>
     <mediatype>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</mediatype>
     <mediatype>application/vnd.ms-excel.sheet.macroEnabled.12</mediatype>
     <mediatype>application/vnd.ms-excel.sheet.binary.macroEnabled.12</mediatype>

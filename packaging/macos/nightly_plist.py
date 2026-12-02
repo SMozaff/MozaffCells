@@ -37,7 +37,7 @@ def render(template: bytes, version: str, commit: str) -> bytes:
         CFBundleName="MozaffCells Nightly",
         CFBundleIdentifier=IDENTIFIER,
         CFBundleExecutable="MozaffCells",
-        CFBundleIconFile="gridcraft-nightly",
+        CFBundleIconFile="mozaffcells-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
         MozaffCellsVersion=version,

@@ -24,9 +24,9 @@ open_workbook / save_workbook. inspect_workbook summarizes sheets, used ranges, 
 list_functions lists the worksheet functions.";
 
 /// Resource URIs.
-pub const WORKBOOK_URI: &str = "gridcraft://workbook";
-pub const COMMANDS_URI: &str = "gridcraft://commands";
-pub const FUNCTIONS_URI: &str = "gridcraft://functions";
+pub const WORKBOOK_URI: &str = "mozaffcells://workbook";
+pub const COMMANDS_URI: &str = "mozaffcells://commands";
+pub const FUNCTIONS_URI: &str = "mozaffcells://functions";
 
 struct MozaffcellsTools {
     backend: Box<dyn Backend>,
@@ -74,7 +74,7 @@ pub struct Server {
 
 impl Server {
     pub fn new(backend: Box<dyn Backend>) -> Self {
-        let info = Info { name: "gridcraft", title: "MozaffCells", version: env!("CARGO_PKG_VERSION"), max_line: MAX_LINE };
+        let info = Info { name: "mozaffcells", title: "MozaffCells", version: env!("CARGO_PKG_VERSION"), max_line: MAX_LINE };
         let options = Options { website_url: None, tool_errors_as_results: false, strict_request_ids: true };
         Self { inner: craft_mcp_server::Server::new(info, MozaffcellsTools { backend }).with_options(options) }
     }

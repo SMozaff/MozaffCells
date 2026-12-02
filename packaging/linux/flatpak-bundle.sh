@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Repackage a MozaffCells Linux tarball as a single-file Flatpak bundle:
 #
-#   $DIST/gridcraft-<version>-linux-<arch>.flatpak
+#   $DIST/mozaffcells-<version>-linux-<arch>.flatpak
 #
 # Usage: packaging/linux/flatpak-bundle.sh [--no-test] [TARBALL]
 #
-# TARBALL defaults to $DIST/gridcraft-<version>-linux-<arch>.tar.gz from package.sh. The bundle
+# TARBALL defaults to $DIST/mozaffcells-<version>-linux-<arch>.tar.gz from package.sh. The bundle
 # is built for the host architecture (x86_64 or aarch64), which must match the tarball's.
 # Needs flatpak, flatpak-builder and the SVG pixbuf loader (librsvg2-common) for the host's
 # `appstreamcli compose`; the freedesktop runtime and SDK named in the manifest are
 # installed per-user from Flathub. Unless --no-test, the bundle is then installed per-user and
-# `gridcraft-cli --version` is run inside the sandbox as a smoke test.
+# `mozaffcells-cli --version` is run inside the sandbox as a smoke test.
 # Manifest: packaging/linux/flatpak/io.github.smozaff.mozaffcells.bundle.yml.
 set -euo pipefail
 # shellcheck source=../env.sh
@@ -44,7 +44,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-BASENAME="gridcraft-$VERSION-linux-$ARCH"
+BASENAME="mozaffcells-$VERSION-linux-$ARCH"
 TARBALL="${TARBALL:-$DIST/$BASENAME.tar.gz}"
 [[ -f "$TARBALL" ]] || { echo "error: $TARBALL not found (run packaging/linux/package.sh --formats tar first)" >&2; exit 1; }
 for tool in flatpak flatpak-builder; do
@@ -57,30 +57,30 @@ WORK="$CARGO_TARGET_DIR/flatpak-bundle"
 rm -rf "$WORK"
 mkdir -p "$WORK/stage"
 tar -xzf "$TARBALL" -C "$WORK/stage" --strip-components=1
-[[ -x "$WORK/stage/bin/gridcraft" ]] || { echo "error: $TARBALL has no bin/gridcraft" >&2; exit 1; }
+[[ -x "$WORK/stage/bin/mozaffcells" ]] || { echo "error: $TARBALL has no bin/mozaffcells" >&2; exit 1; }
 if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
   # The sandbox's own Flatpak id names the window (main.rs) and its data folder is already private,
   # but the GUI still needs its launch profile: this launcher passes it, and the desktop entry and
   # the manifest's one command name the launcher instead of the binary.
-  cat >"$WORK/stage/bin/gridcraft-nightly" <<'LAUNCHER'
+  cat >"$WORK/stage/bin/mozaffcells-nightly" <<'LAUNCHER'
 #!/bin/sh
 # MozaffCells Nightly inside its own Flatpak: the launch profile is this app's private data folder.
 set -eu
 if [ -z "${XDG_DATA_HOME:-}" ] && [ -z "${HOME:-}" ]; then
-  echo "gridcraft-nightly: XDG_DATA_HOME and HOME are both unset, so there is no Nightly data folder" >&2
+  echo "mozaffcells-nightly: XDG_DATA_HOME and HOME are both unset, so there is no Nightly data folder" >&2
   exit 2
 fi
 case "${1-}" in
-  --launch-profile | --profile-root) exec /app/bin/gridcraft "$@" ;;
+  --launch-profile | --profile-root) exec /app/bin/mozaffcells "$@" ;;
 esac
 if [ "$#" -eq 1 ] && { [ "${1-}" = "--version" ] || [ "${1-}" = "-V" ]; }; then
-  exec /app/bin/gridcraft "$@"
+  exec /app/bin/mozaffcells "$@"
 fi
-exec /app/bin/gridcraft --launch-profile nightly-v1 --profile-root "${XDG_DATA_HOME:-$HOME/.local/share}/gridcraft-nightly/profile" -- "$@"
+exec /app/bin/mozaffcells --launch-profile nightly-v1 --profile-root "${XDG_DATA_HOME:-$HOME/.local/share}/mozaffcells-nightly/profile" -- "$@"
 LAUNCHER
-  chmod 755 "$WORK/stage/bin/gridcraft-nightly"
-  sed -e "s#^Exec=gridcraft\([[:space:]]\|$\)#Exec=gridcraft-nightly\1#" \
-      -e "s|^TryExec=gridcraft$|TryExec=gridcraft-nightly|" \
+  chmod 755 "$WORK/stage/bin/mozaffcells-nightly"
+  sed -e "s#^Exec=mozaffcells\([[:space:]]\|$\)#Exec=mozaffcells-nightly\1#" \
+      -e "s|^TryExec=mozaffcells$|TryExec=mozaffcells-nightly|" \
       -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
       -e "s|^Name=MozaffCells$|Name=MozaffCells Nightly|" \
       -e "s|^StartupWMClass=.*|StartupWMClass=$FLATPAK_ID|" \
@@ -91,20 +91,20 @@ LAUNCHER
       -e "s|<name>MozaffCells</name>|<name>MozaffCells Nightly</name>|g" \
       -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$FLATPAK_ID.desktop</launchable>|g" \
       -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$FLATPAK_ID</icon>|g" \
-      -e "s|<binary>gridcraft</binary>|<binary>gridcraft-nightly</binary>|g" \
+      -e "s|<binary>mozaffcells</binary>|<binary>mozaffcells-nightly</binary>|g" \
       -e '/<mediatype>/d' \
       "$WORK/stage/share/metainfo/$APP_ID.metainfo.xml" >"$WORK/stage/share/metainfo/$FLATPAK_ID.metainfo.xml"
   rm -f "$WORK/stage/share/metainfo/$APP_ID.metainfo.xml"
   mv "$WORK/stage/share/mime/packages/$APP_ID.xml" "$WORK/stage/share/mime/packages/$FLATPAK_ID.xml"
   rm -rf "$WORK/stage/share/icons/hicolor"
-  NIGHTLY_ICON="$ROOT/assets/app-icon/gridcraft-nightly.png"
+  NIGHTLY_ICON="$ROOT/assets/app-icon/mozaffcells-nightly.png"
   [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
   install -Dm644 "$NIGHTLY_ICON" \
     "$WORK/stage/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png"
   # The manifest installs and runs the launcher; `command:` is what `flatpak run` starts.
-  sed -e "s|ai\.storyteller\.gridcraft|$FLATPAK_ID|g" \
-      -e "s|^command: gridcraft$|command: gridcraft-nightly|" \
-      -e "s|^      - install -Dm755 bin/gridcraft-cli /app/bin/gridcraft-cli$|&\n      - install -Dm755 bin/gridcraft-nightly /app/bin/gridcraft-nightly|" \
+  sed -e "s|ai\.storyteller\.mozaffcells|$FLATPAK_ID|g" \
+      -e "s|^command: mozaffcells$|command: mozaffcells-nightly|" \
+      -e "s|^      - install -Dm755 bin/mozaffcells-cli /app/bin/mozaffcells-cli$|&\n      - install -Dm755 bin/mozaffcells-nightly /app/bin/mozaffcells-nightly|" \
       "$HERE/flatpak/$APP_ID.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
 else
   cp "$HERE/flatpak/$APP_ID.bundle.yml" "$WORK/$FLATPAK_ID.yml"
@@ -129,7 +129,7 @@ fi
 if [[ "$TEST" = 1 ]]; then
   flatpak install --user -y --noninteractive --reinstall "$OUT"
   flatpak info --user "$FLATPAK_ID"
-  flatpak run --command=gridcraft-cli "$FLATPAK_ID" --version
+  flatpak run --command=mozaffcells-cli "$FLATPAK_ID" --version
   flatpak run --command=sh "$FLATPAK_ID" -c 'ls /app/share/applications /app/share/metainfo /app/share/mime/packages /app/share/icons/hicolor/*/apps'
 fi
 echo "==> done"

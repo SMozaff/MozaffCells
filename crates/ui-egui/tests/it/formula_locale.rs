@@ -1,9 +1,9 @@
 //! Language selection must affect UI entry, never the canonical engine/file boundary.
-use gridcraft_engine::{
+use mozaffcells_engine::{
     Session,
     core::{CellError, CellRef, Value},
 };
-use gridcraft_ui_egui::{SheetApp, UiState, i18n::Language};
+use mozaffcells_ui_egui::{SheetApp, UiState, i18n::Language};
 use serde_json::json;
 
 fn app() -> SheetApp {

@@ -9,8 +9,8 @@
 //! that renders every catalog.
 
 use egui_kittest::HarnessBuilder;
-use gridcraft_engine::Session;
-use gridcraft_ui_egui::{Services, SheetApp};
+use mozaffcells_engine::Session;
+use mozaffcells_ui_egui::{Services, SheetApp};
 
 pub type Harness = egui_kittest::Harness<'static, SheetApp>;
 
@@ -18,9 +18,9 @@ pub type Harness = egui_kittest::Harness<'static, SheetApp>;
 /// installed.
 pub fn builder<State>() -> HarnessBuilder<State> {
     egui_kittest::Harness::builder().with_context_setup(|ctx| {
-        gridcraft_ui_egui::framework::install_headless(ctx);
-        craft_ui::fonts::load(ctx, gridcraft_ui_egui::theme::pinned_font_definitions());
-        gridcraft_ui_egui::theme::apply(ctx, false);
+        mozaffcells_ui_egui::framework::install_headless(ctx);
+        craft_ui::fonts::load(ctx, mozaffcells_ui_egui::theme::pinned_font_definitions());
+        mozaffcells_ui_egui::theme::apply(ctx, false);
     })
 }
 

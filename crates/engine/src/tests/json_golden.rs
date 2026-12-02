@@ -1,5 +1,5 @@
 //! Byte-for-byte checks on the native JSON workbook (`.json`, `.scjson`). The files in
-//! `crates/engine/tests/golden` were written before the format moved to `craft-gridcraft-format`
+//! `crates/engine/tests/golden` were written before the format moved to `craft-mozaffcells-format`
 //! (storytold/craft-libs). Saving the same workbook must give the same bytes, and opening a
 //! golden file and saving it again must give it back.
 //! `MOZAFFCELLS_BLESS_GOLDEN=1` rewrites them. Only do that for a deliberate format change.
@@ -58,7 +58,7 @@ fn the_golden_workbook_opens_and_saves_back_unchanged() {
     for name in ["book.json", "book.scjson"] {
         let mut s = s();
         open(&mut s, name, &bytes);
-        assert_eq!(super::v(&s, "B4"), gridcraft_core::Value::Number(5.5), "{name}");
+        assert_eq!(super::v(&s, "B4"), mozaffcells_core::Value::Number(5.5), "{name}");
         assert!(save(&mut s) == bytes, "{name} saved back differently");
     }
 }
@@ -67,7 +67,7 @@ fn the_golden_workbook_opens_and_saves_back_unchanged() {
 fn macros_in_a_newer_format_are_written_back_as_the_file_held_them() {
     // The save that splices kept macros back into `macros` goes through a JSON value.
     let mut v: serde_json::Value = serde_json::from_slice(&std::fs::read(golden("book.json")).unwrap()).unwrap();
-    v["macros"].as_array_mut().unwrap().push(json!({"name": "Future", "v": gridcraft_model::MACRO_VERSION + 1, "extra": [1, 2]}));
+    v["macros"].as_array_mut().unwrap().push(json!({"name": "Future", "v": mozaffcells_model::MACRO_VERSION + 1, "extra": [1, 2]}));
     let mut s = s();
     open(&mut s, "kept.json", &serde_json::to_vec_pretty(&v).unwrap());
     check("kept.json", &save(&mut s));

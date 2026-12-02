@@ -1,4 +1,4 @@
-use gridcraft_core::Value;
+use mozaffcells_core::Value;
 
 use super::{CellRef, RangeRef};
 use serde::{Deserialize, Serialize};

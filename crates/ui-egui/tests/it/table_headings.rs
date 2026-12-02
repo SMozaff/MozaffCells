@@ -2,11 +2,11 @@
 //! is scrolled out of view and the active cell is inside it, as in Excel (#1423).
 
 use egui::{Event, Modifiers, PointerButton, Pos2, Rect, pos2, vec2};
-use gridcraft_engine::Session;
-use gridcraft_engine::core::{CellRef, RangeRef};
-use gridcraft_engine::model::Sheet;
-use gridcraft_ui_egui::SheetApp;
-use gridcraft_ui_egui::grid::{Geo, heading_table, table_headings};
+use mozaffcells_engine::Session;
+use mozaffcells_engine::core::{CellRef, RangeRef};
+use mozaffcells_engine::model::Sheet;
+use mozaffcells_ui_egui::SheetApp;
+use mozaffcells_ui_egui::grid::{Geo, heading_table, table_headings};
 use serde_json::json;
 
 type Harness = egui_kittest::Harness<'static, SheetApp>;

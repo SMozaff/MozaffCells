@@ -1,5 +1,5 @@
 [package]
-name = "gridcraft-mcp"
+name = "mozaffcells-mcp"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,6 +10,6 @@ workspace = true
 
 [dependencies]
 craft-mcp-server = { workspace = true }
-gridcraft-engine = { workspace = true }
+mozaffcells-engine = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }

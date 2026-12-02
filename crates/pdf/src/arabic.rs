@@ -682,7 +682,7 @@ mod tests {
     fn no_bundled_or_installed_face_is_not_an_error() {
         for bold in [false, true] {
             assert!(matches!(super::find_face(&[], &[], bold), Ok(None)));
-            assert!(matches!(super::find_face(&[], &[std::env::temp_dir().join("gridcraft-no-fonts-here")], bold), Ok(None)));
+            assert!(matches!(super::find_face(&[], &[std::env::temp_dir().join("mozaffcells-no-fonts-here")], bold), Ok(None)));
         }
     }
 

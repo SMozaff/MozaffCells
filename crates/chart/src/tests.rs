@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use gridcraft_core::{CellRef, Value};
-use gridcraft_model::{Anchor, Chart, ChartKind, Color, LegendPos, Series, SparklineKind, Style, Workbook};
+use mozaffcells_core::{CellRef, Value};
+use mozaffcells_model::{Anchor, Chart, ChartKind, Color, LegendPos, Series, SparklineKind, Style, Workbook};
 
 use crate::*;
 
@@ -525,7 +525,7 @@ fn axis_labels_use_number_format() {
 #[test]
 fn resolve_from_workbook() {
     let mut wb = Workbook::new();
-    let cur = wb.styles.intern(Style { num_fmt: gridcraft_model::NumFmt(Arc::from("$#,##0")), ..Style::default() });
+    let cur = wb.styles.intern(Style { num_fmt: mozaffcells_model::NumFmt(Arc::from("$#,##0")), ..Style::default() });
     {
         let s = wb.sheet_mut(0).unwrap();
         s.name = "Sales".into();
@@ -685,7 +685,7 @@ fn resolve_from_workbook() {
 
 #[test]
 fn palette_beyond_six_series() {
-    let theme = gridcraft_model::Theme::default();
+    let theme = mozaffcells_model::Theme::default();
     let p = default_palette(&theme, 14);
     assert_eq!(p.len(), 14);
     assert_ne!(p[0], p[6]);
@@ -1410,7 +1410,7 @@ fn pie_points_follow_workbook_theme() {
     let legend: Vec<Rgba> = legend_entries(&c, &d).iter().map(|e| e.1).collect();
     assert_eq!(legend.len(), 40);
     assert_eq!(legend.get(37), Some(&series_color(&wb.theme, 37)));
-    assert_ne!(series_color(&wb.theme, 37), series_color(&gridcraft_model::Theme::default(), 37));
+    assert_ne!(series_color(&wb.theme, 37), series_color(&mozaffcells_model::Theme::default(), 37));
 }
 
 #[test]
@@ -1495,7 +1495,7 @@ fn drawing_and_resolving_agree_on_the_combo_plot_kind() {
                 let resolved: Vec<ChartKind> = resolve(&wb, 0, &c).series.iter().map(|s| s.kind).collect();
                 assert_eq!(resolved, c.series_kinds(), "{ck:?} {sk:?} {i}");
                 if ck != ChartKind::Combo {
-                    assert!(gridcraft_model::same_family(ck, resolved[i]), "{ck:?} {sk:?} {i}");
+                    assert!(mozaffcells_model::same_family(ck, resolved[i]), "{ck:?} {sk:?} {i}");
                 } else {
                     assert_ne!(resolved[i], ChartKind::Combo);
                 }
@@ -1721,7 +1721,7 @@ fn a_huge_trendline_forecast_does_not_collapse_the_columns() {
 
 #[test]
 fn box_whisker_draws_each_series_quartile_method() {
-    use gridcraft_model::QuartileMethod;
+    use mozaffcells_model::QuartileMethod;
     let mut c = chart(ChartKind::BoxWhisker);
     c.legend = LegendPos::None;
     c.series = vec![Series::default(), Series { quartiles: QuartileMethod::Inclusive, ..Default::default() }];
@@ -1756,7 +1756,7 @@ fn a_series_named_by_a_name_on_a_sheet_with_an_apostrophe_resolves() {
         s.set_value(CellRef::new(1, 0), Value::Number(4.0));
         s.set_value(CellRef::new(2, 0), Value::Number(9.0));
     }
-    wb.names.push(gridcraft_model::DefinedName {
+    wb.names.push(mozaffcells_model::DefinedName {
         name: "Title".into(),
         scope: Some(0),
         formula: "'Bob''s'!$A$1".into(),
@@ -1794,7 +1794,7 @@ fn a_series_named_by_a_name_on_a_sheet_with_a_bang_resolves() {
         s.set_value(CellRef::new(1, 0), Value::Number(4.0));
         s.set_value(CellRef::new(2, 0), Value::Number(9.0));
     }
-    wb.names.push(gridcraft_model::DefinedName {
+    wb.names.push(mozaffcells_model::DefinedName {
         name: "Title".into(),
         scope: Some(0),
         formula: "'a!b'!$A$1".into(),
@@ -1873,7 +1873,7 @@ fn volatile_defined_names_are_followed() {
         });
         c
     };
-    let name = |name: &str, scope: Option<usize>, formula: &str| gridcraft_model::DefinedName {
+    let name = |name: &str, scope: Option<usize>, formula: &str| mozaffcells_model::DefinedName {
         name: name.into(),
         scope,
         formula: formula.into(),
@@ -1913,7 +1913,7 @@ fn volatile_defined_names_are_followed() {
     assert!(!has_volatile_series(&wb, 0, &with("=Rates")));
     assert!(!has_volatile_series(&wb, 0, &with("=\"FreshClock\"")));
     // Dice belongs to sheet 0: seen from another sheet it isn't defined.
-    wb.sheets.push(Arc::new(gridcraft_model::Sheet::new("Other")));
+    wb.sheets.push(Arc::new(mozaffcells_model::Sheet::new("Other")));
     assert!(!has_volatile_series(&wb, 1, &with("=Dice")));
     assert!(has_volatile_series(&wb, 1, &with("=FreshClock")));
 }

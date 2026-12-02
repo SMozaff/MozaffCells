@@ -2,9 +2,9 @@
 //! leaves Undo, Save and typing in unlocked cells working (#2945).
 
 use egui::{Event, Key, Modifiers};
-use gridcraft_engine::Session;
-use gridcraft_engine::core::{CellRef, Value};
-use gridcraft_ui_egui::SheetApp;
+use mozaffcells_engine::Session;
+use mozaffcells_engine::core::{CellRef, Value};
+use mozaffcells_ui_egui::SheetApp;
 use serde_json::json;
 
 type Harness = egui_kittest::Harness<'static, SheetApp>;

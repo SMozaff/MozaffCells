@@ -1,0 +1,24 @@
+[package]
+name = "mozaffcells-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "MozaffCells command line: inspect, convert, evaluate, script and serve MCP without a window"
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "mozaffcells-cli"
+path = "src/main.rs"
+
+[dependencies]
+mozaffcells-sandbox = { workspace = true }
+mozaffcells-engine = { workspace = true }
+mozaffcells-mcp = { workspace = true }
+serde_json = { workspace = true }
+log = { workspace = true }
+# `check`: validating the packages MozaffCells writes (content types, relationships).
+zip = { workspace = true }
+quick-xml = { workspace = true }

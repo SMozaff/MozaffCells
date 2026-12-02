@@ -2,11 +2,11 @@
 Excel open check: saves workbooks with MozaffCells, opens each result in real Excel (COM) and records per
 file whether Excel loads it as it is or has to repair it (docs/file-format-parity.md, "Excel open check").
 
-  check.ps1 -Cli C:\gridcraft\gridcraft-cli.exe [-Inputs C:\workbooks] [-Out C:\out] [-Csv result.csv]
+  check.ps1 -Cli C:\mozaffcells\mozaffcells-cli.exe [-Inputs C:\workbooks] [-Out C:\out] [-Csv result.csv]
             [-TimeoutSec 120]
 
 Files saved:
-  - every .xlsx / .xlsm in -Inputs, opened and saved with `gridcraft-cli run --in --out` (the original
+  - every .xlsx / .xlsm in -Inputs, opened and saved with `mozaffcells-cli run --in --out` (the original
     is opened in Excel too, so a file Excel itself dislikes or loads slowly is told apart from a
     MozaffCells regression);
   - every *.jsonl scenario next to this script (one feature each), run on the Sales sample.
@@ -22,7 +22,7 @@ Excel, such as one the person starts meanwhile, is never touched. Exit code 1 wh
 param(
     [Parameter(Mandatory = $true)][string]$Cli,
     [string]$Inputs,
-    [string]$Out = (Join-Path ([IO.Path]::GetTempPath()) 'gridcraft-excel-open-check'),
+    [string]$Out = (Join-Path ([IO.Path]::GetTempPath()) 'mozaffcells-excel-open-check'),
     [string]$Csv,
     [int]$TimeoutSec = 120
 )
@@ -111,7 +111,7 @@ foreach ($w in $work) {
     $code = $LASTEXITCODE
     $ErrorActionPreference = 'Stop'
     $base = if ($orig) { (Test-InExcel $orig) } else { $null }
-    $r = if ($code -eq 0 -and (Test-Path -LiteralPath $dest)) { Test-InExcel $dest } else { [pscustomobject]@{ State = 'SAVE-FAIL'; Seconds = 0; Detail = "gridcraft-cli exit code $code" } }
+    $r = if ($code -eq 0 -and (Test-Path -LiteralPath $dest)) { Test-InExcel $dest } else { [pscustomobject]@{ State = 'SAVE-FAIL'; Seconds = 0; Detail = "mozaffcells-cli exit code $code" } }
     $rows += [pscustomobject]@{
         File = $name; Original = if ($base) { $base.State } else { '-' }; Saved = $r.State
         Seconds = $r.Seconds; Detail = $r.Detail

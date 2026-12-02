@@ -23,7 +23,7 @@
 //!
 //! Knobs (environment variables):
 //! - `MOZAFFCELLS_FUZZ_SEEDS` (default 6) and `MOZAFFCELLS_FUZZ_STEPS` (default 40): the budget. Soak with
-//!   `MOZAFFCELLS_FUZZ_SEEDS=200 MOZAFFCELLS_FUZZ_STEPS=200 cargo test --release -p gridcraft-engine --test it command_sequence_fuzz::`.
+//!   `MOZAFFCELLS_FUZZ_SEEDS=200 MOZAFFCELLS_FUZZ_STEPS=200 cargo test --release -p mozaffcells-engine --test it command_sequence_fuzz::`.
 //! - `MOZAFFCELLS_FUZZ_SEED=17`: replay that one seed (the failure message prints the command line).
 //! - `MOZAFFCELLS_FUZZ_SHRINK=1`: on failure, shrink the sequence to a minimal list of commands that
 //!   still fails the same way, printed as `execute` calls ready for a regression test.
@@ -32,10 +32,10 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use gridcraft_core::{CellError, CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value, col_to_letters};
-use gridcraft_engine::calc::Calc;
-use gridcraft_engine::model::{CalcMode, Formula, Sheet, SheetViewMode, Workbook};
-use gridcraft_engine::{EngineError, HistoryEntry, Session, command_specs, find_command, io};
+use mozaffcells_core::{CellError, CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value, col_to_letters};
+use mozaffcells_engine::calc::Calc;
+use mozaffcells_engine::model::{CalcMode, Formula, Sheet, SheetViewMode, Workbook};
+use mozaffcells_engine::{EngineError, HistoryEntry, Session, command_specs, find_command, io};
 use serde_json::{Value as Json, json};
 
 const SAMPLES: [&str; 3] = ["sales", "budget", "grades"];
@@ -139,7 +139,7 @@ fn report(seed: u64, steps: usize, sample: &str, sequence: &[Step], f: &Failure)
         None => format!("end-of-run checks after {} steps", sequence.len()),
     };
     let mut out = format!(
-        "command-sequence fuzz failure: seed {seed} (sample `{sample}`), {at}\n  invariant [{}]: {}\n  replay: MOZAFFCELLS_FUZZ_SEED={seed} MOZAFFCELLS_FUZZ_STEPS={steps} cargo test -p gridcraft-engine --test it command_sequence_fuzz::\n",
+        "command-sequence fuzz failure: seed {seed} (sample `{sample}`), {at}\n  invariant [{}]: {}\n  replay: MOZAFFCELLS_FUZZ_SEED={seed} MOZAFFCELLS_FUZZ_STEPS={steps} cargo test -p mozaffcells-engine --test it command_sequence_fuzz::\n",
         f.kind, f.what
     );
     let end = (f.step + 1).min(sequence.len());
@@ -370,7 +370,7 @@ impl Harness {
 
 // ---------------------------------------------------------------- invariants
 
-fn has_content(c: &gridcraft_engine::model::Cell) -> bool {
+fn has_content(c: &mozaffcells_engine::model::Cell) -> bool {
     c.formula.is_some() || !c.value.is_empty()
 }
 
@@ -403,7 +403,7 @@ fn overlaps(a: &RangeRef, b: &RangeRef) -> bool {
     a.intersection(b).is_some()
 }
 
-fn structure_problem(wb: &Workbook, sel: &gridcraft_engine::Selection) -> Option<String> {
+fn structure_problem(wb: &Workbook, sel: &mozaffcells_engine::Selection) -> Option<String> {
     if wb.sheets.is_empty() {
         return Some("no sheets left".into());
     }
@@ -650,7 +650,7 @@ fn spill_anchors(wb: &Workbook) -> Vec<(usize, CellRef)> {
     wb.sheets.iter().enumerate().flat_map(|(i, sh)| sh.spill_ranges.keys().map(move |c| (i, *c))).collect()
 }
 
-fn tables(wb: &Workbook) -> Vec<(usize, &gridcraft_engine::model::Table)> {
+fn tables(wb: &Workbook) -> Vec<(usize, &mozaffcells_engine::model::Table)> {
     wb.sheets.iter().enumerate().flat_map(|(i, sh)| sh.tables.iter().map(move |t| (i, t))).collect()
 }
 

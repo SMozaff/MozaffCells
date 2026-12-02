@@ -18,7 +18,7 @@
   imports keys.
 
 .EXAMPLE
-  pwsh packaging/windows/sign.ps1 dist/gridcraft.exe dist/gridcraft.msi
+  pwsh packaging/windows/sign.ps1 dist/mozaffcells.exe dist/mozaffcells.msi
 #>
 param(
   [Parameter(Position = 0, ValueFromRemainingArguments = $true)]
@@ -87,7 +87,7 @@ if (-not $haveCert -and -not $haveAzure) {
 
 $script:SignTool = Find-SignTool
 $common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'MozaffCells', '/du', 'https://github.com/SMozaff/MozaffCells')
-$tmp = Join-Path ([IO.Path]::GetTempPath()) "gridcraft-sign-$([IO.Path]::GetRandomFileName())"
+$tmp = Join-Path ([IO.Path]::GetTempPath()) "mozaffcells-sign-$([IO.Path]::GetRandomFileName())"
 New-Item -ItemType Directory -Path $tmp | Out-Null
 
 try {

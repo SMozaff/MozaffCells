@@ -1,5 +1,5 @@
 [package]
-name = "gridcraft-sandbox"
+name = "mozaffcells-sandbox"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -2,7 +2,7 @@
 //! the text-box machinery (anchor, move/resize/delete, undo, XLSX shape text body, printing).
 //! The style palette below is original to MozaffCells.
 
-use gridcraft_model::{Anchor, Color, Shape, ShapeFormat, ShapeKind, ShapeTextAlign, ShapeTextAnchor};
+use mozaffcells_model::{Anchor, Color, Shape, ShapeFormat, ShapeKind, ShapeTextAlign, ShapeTextAnchor};
 use serde_json::{Value as Json, json};
 
 use super::{

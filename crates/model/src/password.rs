@@ -284,7 +284,7 @@ mod tests {
     }
 
     #[test]
-    fn passwords_set_in_gridcraft_keep_both_forms() -> Result<(), Box<dyn std::error::Error>> {
+    fn passwords_set_in_mozaffcells_keep_both_forms() -> Result<(), Box<dyn std::error::Error>> {
         let h = PasswordHash::new_for_files("pa55", b"0123456789abcdef");
         assert_eq!(h.excel(), Some(&PasswordHash::new_sha512("pa55", b"0123456789abcdef")));
         assert_eq!(h.odf_key(), PasswordHash::new_sha256_digest("pa55").odf_key());
@@ -307,7 +307,7 @@ mod tests {
     /// An ordinary password set in MozaffCells is saved in the shape an older MozaffCells reads (its
     /// `PasswordHash` had only `Legacy` and `Iterated`), and reads back with both forms.
     #[test]
-    fn a_gridcraft_password_is_saved_so_older_versions_read_it() -> Result<(), Box<dyn std::error::Error>> {
+    fn a_mozaffcells_password_is_saved_so_older_versions_read_it() -> Result<(), Box<dyn std::error::Error>> {
         #[derive(Debug, PartialEq, Deserialize)]
         enum OlderPasswordHash {
             Legacy(u16),

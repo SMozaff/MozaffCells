@@ -1,5 +1,5 @@
 //! MozaffCells's egui frontend: an Excel-style window (title bar with Quick Access Toolbar,
-//! ribbon, formula bar, grid, sheet tabs, status bar) over `gridcraft-engine`.
+//! ribbon, formula bar, grid, sheet tabs, status bar) over `mozaffcells-engine`.
 //!
 //! The UI is thin: it reads engine state and acts through [`SheetApp::run`] (engine commands by
 //! id). Everything it can do is also reachable over the control channel ([`control`]).
@@ -73,8 +73,8 @@ pub use window_ui::WindowUi;
 
 use std::collections::HashMap;
 
-use gridcraft_engine::core::{CellRef, RangeRef};
-use gridcraft_engine::{Session, UiRequest};
+use mozaffcells_engine::core::{CellRef, RangeRef};
+use mozaffcells_engine::{Session, UiRequest};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value as Json, json};
 
@@ -311,7 +311,7 @@ pub struct SheetApp {
     /// current input instead of reusing a stale recorded value.
     pub(crate) capture_geometry_from_raw: bool,
     /// The floating object selected on the sheet (chart, picture, shape, equation or slicer).
-    pub selected_object: Option<gridcraft_engine::model::ObjRef>,
+    pub selected_object: Option<mozaffcells_engine::model::ObjRef>,
     /// Rendered charts kept between frames ([`chartcache`]).
     pub(crate) chart_cache: std::sync::Mutex<chartcache::ChartCache>,
     /// The system clipboard's text when MozaffCells last copied without publishing to it (a
@@ -389,7 +389,7 @@ mod viewport_command_tests {
     #[test]
     fn window_commands_queue_viewport_commands_without_a_workbook() {
         use egui::ViewportCommand;
-        let mut a = crate::SheetApp::new(gridcraft_engine::Session::new(), crate::Services::default());
+        let mut a = crate::SheetApp::new(mozaffcells_engine::Session::new(), crate::Services::default());
         for (id, params, expected) in [
             ("ui.window.minimize", serde_json::json!({}), ViewportCommand::Minimized(true)),
             ("ui.window.maximize", serde_json::json!({"on": true}), ViewportCommand::Maximized(true)),

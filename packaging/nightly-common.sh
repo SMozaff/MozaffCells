@@ -38,8 +38,8 @@ nightly_compile_gui() {
   # binary answers `--version` with), so the prepared identity is passed explicitly here as well as
   # through the inherited environment; VERSION is that same value (see env.sh).
   nightly_refuse_signing_env
-  (cd "$ROOT" && MOZAFFCELLS_VERSION="$VERSION" MOZAFFCELLS_OVERRIDE_VERSION="$VERSION" cargo build --release --locked -p gridcraft --target "$NIGHTLY_RUST_TARGET")
-  NIGHTLY_GUI="$CARGO_TARGET_DIR/$NIGHTLY_RUST_TARGET/release/gridcraft"
+  (cd "$ROOT" && MOZAFFCELLS_VERSION="$VERSION" MOZAFFCELLS_OVERRIDE_VERSION="$VERSION" cargo build --release --locked -p mozaffcells --target "$NIGHTLY_RUST_TARGET")
+  NIGHTLY_GUI="$CARGO_TARGET_DIR/$NIGHTLY_RUST_TARGET/release/mozaffcells"
   [[ -f "$NIGHTLY_GUI" && ! -L "$NIGHTLY_GUI" ]] || nightly_die 'the owned GUI build did not produce a regular executable'
   [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$MOZAFFCELLS_BUILD_SHA" && -z "$(git -C "$ROOT" status --porcelain)" ]] || nightly_die 'source changed during the build'
 }
@@ -48,7 +48,7 @@ nightly_build_gui() {
   nightly_compile_gui
   local actual
   actual="$("$NIGHTLY_GUI" --version)" || nightly_die 'side-effect-free nightly version verification failed'
-  # Exactly what the flavor prints (`build_flavor::version` in apps/gridcraft): the prepared
+  # Exactly what the flavor prints (`build_flavor::version` in apps/mozaffcells): the prepared
   # version followed by the build channel. A stable build prints the Cargo version instead.
   [[ "$actual" == "MozaffCells $VERSION (nightly-v1)" ]] \
     || nightly_die "the built identity is '$actual', not 'MozaffCells $VERSION (nightly-v1)'"

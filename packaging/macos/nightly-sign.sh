@@ -2,8 +2,8 @@
 # Trusted signing step for the Apple-silicon Nightly, the stable release's macOS signing route
 # (import-cert.sh, then package.sh's codesign, notarytool and stapler steps):
 #
-#   nightly-sign.sh --arch aarch64 --input /abs/gridcraft-<version>-macos-aarch64-nightly.zip \
-#                   --output /abs/<dir>/gridcraft-<version>-macos-aarch64-nightly.zip
+#   nightly-sign.sh --arch aarch64 --input /abs/mozaffcells-<version>-macos-aarch64-nightly.zip \
+#                   --output /abs/<dir>/mozaffcells-<version>-macos-aarch64-nightly.zip
 #
 # Input: the unsigned archive nightly.sh made. Output: the same bundle signed with the Developer ID and
 # hardened runtime, notarized, with the ticket stapled into the bundle, zipped without extended
@@ -46,10 +46,10 @@ mac_nightly_require_secrets
 [[ "$(uname -s)" == Darwin ]] || mac_nightly_die 'signing needs macOS (codesign, notarytool, stapler)'
 
 # This app's import-cert.sh creates its keychain inside a fresh directory of its own
-# (`mktemp -d "$BASE/gridcraft-signing.XXXXXXXX"/gridcraft-signing.keychain-db`), so the name is
+# (`mktemp -d "$BASE/mozaffcells-signing.XXXXXXXX"/mozaffcells-signing.keychain-db`), so the name is
 # read back from it instead of being predicted here; it must still live inside this run's WORK.
 BASE="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
-WORK="$(mktemp -d "${BASE%/}/gridcraft-nightly-sign.XXXXXX")"
+WORK="$(mktemp -d "${BASE%/}/mozaffcells-nightly-sign.XXXXXX")"
 cleanup() {
   if [[ -n "${KEYCHAIN:-}" && -e "$KEYCHAIN" ]]; then security delete-keychain "$KEYCHAIN" >/dev/null 2>&1 || rm -f -- "$KEYCHAIN"; fi
   rm -rf -- "$WORK"

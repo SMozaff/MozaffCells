@@ -3,7 +3,7 @@
 
 use std::fmt::Write as _;
 
-use gridcraft_model::{PhoneticProps, PhoneticRun, PhoneticString};
+use mozaffcells_model::{PhoneticProps, PhoneticRun, PhoneticString};
 use quick_xml::Reader;
 use quick_xml::XmlVersion;
 use quick_xml::events::{BytesStart, Event};
@@ -383,9 +383,9 @@ pub fn push_u64(o: &mut String, mut n: u64) {
     }
 }
 
-/// Appends the `A1`-style text of `c` ([`gridcraft_core::CellRef::a1`]).
+/// Appends the `A1`-style text of `c` ([`mozaffcells_core::CellRef::a1`]).
 #[cfg(test)]
-fn push_a1(o: &mut String, c: gridcraft_core::CellRef) {
+fn push_a1(o: &mut String, c: mozaffcells_core::CellRef) {
     let mut letters = [0u8; 8];
     let mut i = letters.len();
     let mut n = u64::from(c.col) + 1;
@@ -638,7 +638,7 @@ mod tests {
     /// (`CellRef::a1`, `to_string`, the `num` formula and the `esc` character loop) write.
     #[test]
     fn appending_helpers_match_the_allocating_spellings() {
-        use gridcraft_core::{CellRef, MAX_COLS, MAX_ROWS};
+        use mozaffcells_core::{CellRef, MAX_COLS, MAX_ROWS};
         for c in [
             CellRef::new(0, 0),
             CellRef::new(9, 25),

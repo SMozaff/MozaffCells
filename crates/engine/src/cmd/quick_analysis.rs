@@ -6,8 +6,8 @@
 
 use std::collections::BTreeSet;
 
-use gridcraft_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef};
-use gridcraft_model::{Color, NumFmt, Sparkline, SparklineKind};
+use mozaffcells_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef};
+use mozaffcells_model::{Color, NumFmt, Sparkline, SparklineKind};
 use serde_json::{Value as Json, json};
 
 use super::{CommandSpec, EngineError, PROTECTED, Result, Session, bad, bool_param, cmd, edit, has_doc, str_param, target_range, target_sheet};

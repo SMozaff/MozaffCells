@@ -1,5 +1,5 @@
 [package]
-name = "gridcraft-functions"
+name = "mozaffcells-functions"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,5 +9,5 @@ description = "MozaffCells worksheet function library: math, statistics, text, d
 workspace = true
 
 [dependencies]
-gridcraft-core = { workspace = true }
+mozaffcells-core = { workspace = true }
 regex = { workspace = true }

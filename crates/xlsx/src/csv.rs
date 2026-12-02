@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use gridcraft_core::date::{days_in_month_in, serial_from_ymd};
-use gridcraft_core::parse::{Parsed, parse_input};
-use gridcraft_core::{CellRef, DateSystem, MAX_COLS, MAX_ROWS, Value, col_to_letters};
-use gridcraft_model::{Cell, NumFmt, Sheet, StyleId, Workbook};
+use mozaffcells_core::date::{days_in_month_in, serial_from_ymd};
+use mozaffcells_core::parse::{Parsed, parse_input};
+use mozaffcells_core::{CellRef, DateSystem, MAX_COLS, MAX_ROWS, Value, col_to_letters};
+use mozaffcells_model::{Cell, NumFmt, Sheet, StyleId, Workbook};
 
 use crate::{CsvOptions, IoError, ReadReport};
 
@@ -380,9 +380,9 @@ pub fn read_csv_with_report(bytes: &[u8], opts: &CsvOptions) -> Result<(Workbook
                     },
                     None => StyleId::DEFAULT,
                 };
-                Cell { value: gridcraft_core::cap_value(p.value), formula: None, style, py: None }
+                Cell { value: mozaffcells_core::cap_value(p.value), formula: None, style, py: None }
             } else {
-                Cell::value(Value::Text(Arc::from(gridcraft_core::cap_text(f))))
+                Cell::value(Value::Text(Arc::from(mozaffcells_core::cap_text(f))))
             };
             sheet.cells.set(pos, cell);
         }

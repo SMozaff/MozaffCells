@@ -4,9 +4,9 @@
 
 use std::fmt::Write as _;
 
-use gridcraft_core::RangeRef;
-use gridcraft_formula::{Expr, SheetSel};
-use gridcraft_model::{Chart, ChartKind, LegendPos, QuartileMethod, Series, Workbook};
+use mozaffcells_core::RangeRef;
+use mozaffcells_formula::{Expr, SheetSel};
+use mozaffcells_model::{Chart, ChartKind, LegendPos, QuartileMethod, Series, Workbook};
 
 use crate::drawing::srgb;
 use crate::xml::{El, esc, esc_attr};
@@ -110,7 +110,7 @@ pub(crate) fn from_dml_chartex(dc: craft_drawingml::chart::Chart, root: Option<&
                     _ => None,
                 })
                 .or_else(|| sel.and_then(|el| el.path(&["spPr", "solidFill"])).and_then(crate::drawing::dml_color))
-                .filter(|c| *c != gridcraft_model::Color::Theme(4 + (idx % 6) as u8, 0));
+                .filter(|c| *c != mozaffcells_model::Color::Theme(4 + (idx % 6) as u8, 0));
             let quartiles = sel
                 .and_then(|el| el.path(&["layoutPr", "statistics"]))
                 .and_then(|st| st.attr("quartileMethod"))
@@ -196,7 +196,7 @@ fn f_xml(wb: &Workbook, si: usize, f: &str, names: &mut Vec<String>) -> String {
 
 /// A reference's sheet and range (for the row/column direction).
 fn ref_range(wb: &Workbook, si: usize, f: &str) -> Option<(usize, RangeRef)> {
-    let Ok(Expr::Ref(r)) = gridcraft_formula::parse(f) else { return None };
+    let Ok(Expr::Ref(r)) = mozaffcells_formula::parse(f) else { return None };
     let sheet = match &r.sheet {
         SheetSel::Current => si,
         SheetSel::Named(n) => wb.sheet_index(n)?,

@@ -1,21 +1,21 @@
 {
-  "id": "gridcraft",
+  "id": "mozaffcells",
   "name": "MozaffCells",
   "upgradeCode": "666FA027-A964-4973-9523-D753705AA635",
   "sources": [
-    "gridcraft.wxs"
+    "mozaffcells.wxs"
   ],
-  "icon": "assets/app-icon/gridcraft.ico",
+  "icon": "assets/app-icon/mozaffcells.ico",
   "localization": [],
   "extensions": [],
   "payloads": [
-    "gridcraft-cli.exe",
-    "gridcraft.exe"
+    "mozaffcells-cli.exe",
+    "mozaffcells.exe"
   ],
   "registry": [
     [
       "-1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\gridcraft.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\mozaffcells.exe",
       "",
       "[#MozaffcellsExe]"
     ],

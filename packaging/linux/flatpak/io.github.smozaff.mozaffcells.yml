@@ -16,7 +16,7 @@ runtime-version: '25.08'
 sdk: org.freedesktop.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
-command: gridcraft
+command: mozaffcells
 finish-args:
   # The shared updater inspects and updates this installation via flatpak-spawn --host.
   - --talk-name=org.freedesktop.Flatpak
@@ -91,21 +91,21 @@ modules:
           - '  esac'
           - 'fi'
           - 'exec "/app/libexec/cups/${0##*/}" "$@"'
-  - name: gridcraft
+  - name: mozaffcells
     buildsystem: simple
     build-options:
       env:
-        CARGO_HOME: /run/build/gridcraft/cargo
+        CARGO_HOME: /run/build/mozaffcells/cargo
         CARGO_NET_OFFLINE: 'true'
     build-commands:
-      - cargo --offline build --release --locked -p gridcraft -p gridcraft-cli
-      - install -Dm755 target/release/gridcraft /app/bin/gridcraft
-      - install -Dm755 target/release/gridcraft-cli /app/bin/gridcraft-cli
+      - cargo --offline build --release --locked -p mozaffcells -p mozaffcells-cli
+      - install -Dm755 target/release/mozaffcells /app/bin/mozaffcells
+      - install -Dm755 target/release/mozaffcells-cli /app/bin/mozaffcells-cli
       - install -Dm644 packaging/linux/io.github.smozaff.mozaffcells.desktop /app/share/applications/io.github.smozaff.mozaffcells.desktop
       - install -Dm644 packaging/linux/io.github.smozaff.mozaffcells.mime.xml /app/share/mime/packages/io.github.smozaff.mozaffcells.xml
       - mkdir -p /app/share/icons && cp -R assets/app-icon/hicolor /app/share/icons/
-      - install -Dm644 NOTICE /app/share/doc/gridcraft/NOTICE
-      - install -Dm644 ATTRIBUTION.md /app/share/doc/gridcraft/ATTRIBUTION.md
+      - install -Dm644 NOTICE /app/share/doc/mozaffcells/NOTICE
+      - install -Dm644 ATTRIBUTION.md /app/share/doc/mozaffcells/ATTRIBUTION.md
       - >-
         version=$(awk '/^\[/{p=($0=="[workspace.package]");next} p&&$1=="version"{gsub(/[" ]/,"",$3);print $3;exit}' Cargo.toml);
         install -d /app/share/metainfo;

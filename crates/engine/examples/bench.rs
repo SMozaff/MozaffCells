@@ -1,6 +1,6 @@
 //! Calculation benchmarks on fixed workbooks built in code (release build). Run through
 //! `cargo xtask bench`, which builds this in release and compares against a saved baseline, or
-//! directly: `cargo run --release -p gridcraft-engine --example bench -- [--quick] [--rows N]
+//! directly: `cargo run --release -p mozaffcells-engine --example bench -- [--quick] [--rows N]
 //! [--reps N] [--filter NAME] [--json PATH]`.
 //!
 //! Every scenario builds its workbook untimed, runs one warm-up, then times `reps` runs of one
@@ -12,8 +12,8 @@
 
 use std::time::{Duration, Instant};
 
-use gridcraft_core::{CellRef, Value};
-use gridcraft_engine::Session;
+use mozaffcells_core::{CellRef, Value};
+use mozaffcells_engine::Session;
 use serde_json::{Value as Json, json};
 
 struct Cfg {

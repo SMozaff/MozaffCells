@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::io::Read;
 use std::sync::Arc;
 
-use gridcraft_model::Sheet;
+use mozaffcells_model::Sheet;
 
 use super::make_zip;
 use crate::package::{normalize, resolve, split_dir};
@@ -293,7 +293,7 @@ fn assert_kept_sheet_parts(u: &Unpacked, sheet: &str, sx: &str) {
     assert_eq!(u.parts.get(&img[0].2).unwrap(), EMF);
 }
 
-fn assert_round_trip_kept_content(wb: &gridcraft_model::Workbook, out: &[u8]) {
+fn assert_round_trip_kept_content(wb: &mozaffcells_model::Workbook, out: &[u8]) {
     // Reading the output keeps the same content again.
     let (wb2, rep2) = read_xlsx(out).unwrap();
     assert!(!rep2.warnings.iter().any(|w| w.contains("dropped")), "{:?}", rep2.warnings);
@@ -316,7 +316,7 @@ fn edited_workbooks_keep_consistent_relationships() {
     let s = wb.sheet_mut(1).unwrap();
     s.name = "Renamed".into();
     s.comments.clear();
-    s.set_value(gridcraft_core::CellRef::new(5, 5), gridcraft_core::Value::Number(3.0));
+    s.set_value(mozaffcells_core::CellRef::new(5, 5), mozaffcells_core::Value::Number(3.0));
     let u = Unpacked::new(&write_xlsx(&wb).unwrap());
     u.assert_valid();
     let sheet = sheet_part(&u, "Renamed");
@@ -573,21 +573,21 @@ fn xml_maps_and_their_bindings_survive_a_round_trip() {
 /// Where a link with `target`, in a workbook read from `from`, points once saved into `to`.
 #[cfg(unix)]
 fn rebased(target: &str, from: &str, to: &str) -> String {
-    let link = |rel_type: &str| gridcraft_model::PreservedRel {
+    let link = |rel_type: &str| mozaffcells_model::PreservedRel {
         id: "rId1".into(),
         rel_type: format!("{NS_R}/{rel_type}"),
         target: target.into(),
         external: true,
     };
-    let part = gridcraft_model::PreservedPart {
+    let part = mozaffcells_model::PreservedPart {
         name: "xl/externalLinks/externalLink1.xml".into(),
         content_type: String::new(),
         data: Arc::from(&b""[..]),
         rels: vec![link("externalLinkPath"), link("hyperlink")],
         ..Default::default()
     };
-    let mut wb = gridcraft_model::Workbook::new();
-    wb.preserved = Some(Arc::new(gridcraft_model::Preserved { parts: vec![part], ..Default::default() }));
+    let mut wb = mozaffcells_model::Workbook::new();
+    wb.preserved = Some(Arc::new(mozaffcells_model::Preserved { parts: vec![part], ..Default::default() }));
     wb.source_dir = Some(from.into());
     let Some(out) = crate::rebase_links(&wb, std::path::Path::new(to)) else { return target.into() };
     let rels = &out.preserved.as_ref().unwrap().parts[0].rels;
@@ -862,7 +862,7 @@ fn file_version_and_calc_features_survive_a_save() {
 
     // A workbook that had neither gets a <fileVersion> naming MozaffCells (#1699), kept on the next
     // save, and no calcFeatures: Excel recalculates it on open.
-    let new = write_xlsx(&gridcraft_model::Workbook::new()).unwrap();
+    let new = write_xlsx(&mozaffcells_model::Workbook::new()).unwrap();
     let (reread, _) = read_xlsx(&new).unwrap();
     for saved in [new, write_xlsx(&reread).unwrap()] {
         let u = Unpacked::new(&saved);
@@ -870,7 +870,7 @@ fn file_version_and_calc_features_survive_a_save() {
         let plain = u.text("xl/workbook.xml");
         let root = xml::parse(plain.as_bytes()).unwrap();
         assert_eq!(root.children.first().map(|e| e.name.as_str()), Some("fileVersion"), "{plain}");
-        assert!(plain.contains(r#"<fileVersion appName="gridcraft"/>"#) && !plain.contains("extLst"), "{plain}");
+        assert!(plain.contains(r#"<fileVersion appName="mozaffcells"/>"#) && !plain.contains("extLst"), "{plain}");
     }
 }
 
@@ -1152,8 +1152,8 @@ fn pivot_tables_sharing_a_cache_on_another_workbook_keep_one_cache() {
 
 #[test]
 fn written_pivot_caches_do_not_reuse_kept_cache_ids() {
-    use gridcraft_core::{CellRef, Value};
-    use gridcraft_model::{Cell, PivotField, PivotTable, PivotValue};
+    use mozaffcells_core::{CellRef, Value};
+    use mozaffcells_model::{Cell, PivotField, PivotTable, PivotValue};
     let (mut wb, _) = read_xlsx(&ext_pivot_package(false, false, "externalLinkPath")).unwrap();
     // A PivotTable MozaffCells models, on a list on "More".
     {
@@ -1367,7 +1367,7 @@ fn content_type_of(u: &Unpacked, part: &str) -> String {
 }
 
 /// Bytes kept by a read workbook.
-fn kept_bytes(wb: &gridcraft_model::Workbook) -> usize {
+fn kept_bytes(wb: &mozaffcells_model::Workbook) -> usize {
     wb.preserved.as_ref().map_or(0, |p| p.byte_len()) + wb.sheets.iter().filter_map(|s| s.preserved.as_ref()).map(|p| p.byte_len()).sum::<usize>()
 }
 
@@ -1516,10 +1516,10 @@ fn connection_pivot_tables_need_their_connections() {
 }
 #[test]
 fn modelled_form_controls_join_kept_ones_in_one_controls_element() {
-    use gridcraft_model::{Anchor, ControlKind, FormControl};
+    use mozaffcells_model::{Anchor, ControlKind, FormControl};
     let (mut wb, _) = read_xlsx(&rich_package()).unwrap();
     assert!(wb.sheet(0).unwrap().controls.is_empty(), "a check box stays with pass-through");
-    let anchor = Anchor { cell: gridcraft_core::CellRef::new(8, 1), width: 120.0, height: 20.0, ..Default::default() };
+    let anchor = Anchor { cell: mozaffcells_core::CellRef::new(8, 1), width: 120.0, height: 20.0, ..Default::default() };
     let slider = FormControl { id: 900, kind: ControlKind::Slider, anchor, link: Some("$B$9".into()), value: 40, ..Default::default() };
     if let Some(sh) = wb.sheet_mut(0) {
         sh.controls.push(slider);
@@ -1562,8 +1562,8 @@ fn modelled_form_controls_join_kept_ones_in_one_controls_element() {
 
 #[test]
 fn a_sheet_of_modelled_controls_keeps_nothing_for_them() {
-    use gridcraft_model::{ControlKind, FormControl};
-    let mut wb = gridcraft_model::Workbook::default();
+    use mozaffcells_model::{ControlKind, FormControl};
+    let mut wb = mozaffcells_model::Workbook::default();
     if let Some(sh) = wb.sheet_mut(0) {
         sh.controls.push(FormControl { id: 1, kind: ControlKind::Button, text: "Go".into(), ..Default::default() });
         sh.controls.push(FormControl { id: 2, kind: ControlKind::Spin, ..Default::default() });
@@ -1647,8 +1647,8 @@ fn written_chart(u: &Unpacked) -> String {
 }
 
 /// Two charts are the same apart from their id and position.
-fn same_chart(a: &gridcraft_model::Chart, b: &gridcraft_model::Chart) -> bool {
-    gridcraft_model::Chart { id: b.id, anchor: b.anchor, ..a.clone() } == *b
+fn same_chart(a: &mozaffcells_model::Chart, b: &mozaffcells_model::Chart) -> bool {
+    mozaffcells_model::Chart { id: b.id, anchor: b.anchor, ..a.clone() } == *b
 }
 
 #[test]
@@ -1684,7 +1684,7 @@ fn a_moved_and_resized_kept_chart_keeps_its_xml() {
     let chart = formatted_chart_xml();
     let (mut wb, _) = read_xlsx(&embedded_chart_package(&chart, CHART_RELS)).unwrap();
     let ch = &mut wb.sheet_mut(0).unwrap().charts[0];
-    ch.anchor.cell = gridcraft_core::CellRef::new(20, 6);
+    ch.anchor.cell = mozaffcells_core::CellRef::new(20, 6);
     ch.anchor.width += 120.0;
     ch.anchor.height /= 2.0;
     let moved = ch.anchor;
@@ -1701,14 +1701,14 @@ fn a_moved_and_resized_kept_chart_keeps_its_xml() {
 
 #[test]
 fn an_edited_kept_chart_is_written_from_the_model() {
-    use gridcraft_model::{Chart, ChartKind};
+    use mozaffcells_model::{Chart, ChartKind};
     type Edit = fn(&mut Chart);
     let chart = formatted_chart_xml();
     let edits: [(&str, Edit); 4] = [
         ("title", |c| c.title = Some("Renamed".into())),
         ("series range", |c| c.series[0].values = "Data!$B$2:$B$3".into()),
         ("kind", |c| c.kind = ChartKind::Line),
-        ("legend", |c| c.legend = gridcraft_model::LegendPos::Bottom),
+        ("legend", |c| c.legend = mozaffcells_model::LegendPos::Bottom),
     ];
     for (what, edit) in edits {
         let (mut wb, _) = read_xlsx(&embedded_chart_package(&chart, CHART_RELS)).unwrap();
@@ -1763,14 +1763,14 @@ fn a_kept_chart_naming_a_renamed_or_deleted_sheet_is_written_from_the_model() {
 #[test]
 fn damaged_or_oversized_kept_charts_fall_back_to_the_model() {
     let chart = formatted_chart_xml();
-    let check = |wb: &gridcraft_model::Workbook, what: &str| {
+    let check = |wb: &mozaffcells_model::Workbook, what: &str| {
         let u = Unpacked::new(&write_xlsx(wb).unwrap());
         u.assert_valid();
         let written = u.text(&written_chart(&u));
         assert!(!written.contains("prstDash"), "{what}: {written}");
         assert!(u.find(CHART_STYLE.as_bytes()).is_empty(), "{what}");
     };
-    let kept = |wb: &gridcraft_model::Workbook| wb.sheet(0).unwrap().preserved.as_ref().is_some_and(|p| !p.charts.is_empty());
+    let kept = |wb: &mozaffcells_model::Workbook| wb.sheet(0).unwrap().preserved.as_ref().is_some_and(|p| !p.charts.is_empty());
     // A missing style part, and a graph that reaches a worksheet: read as before, nothing kept.
     let missing: Vec<(&str, &str, &str)> = vec![("rId1", crate::chartex::REL_STYLE, "style9.xml")];
     let worksheet: Vec<(&str, &str, &str)> = vec![("rId1", "worksheet", "../worksheets/sheet2.xml")];
@@ -1788,7 +1788,7 @@ fn damaged_or_oversized_kept_charts_fall_back_to_the_model() {
     assert!(!kept(&wb));
     check(&wb, "too large");
     // Kept XML that no longer parses, or a kept chart without its chart part: the model writes it.
-    type Damage = fn(&mut gridcraft_model::PreservedChart);
+    type Damage = fn(&mut mozaffcells_model::PreservedChart);
     let damages: [(&str, Damage); 2] = [
         ("damaged XML", |k| {
             let part = k.part.clone();

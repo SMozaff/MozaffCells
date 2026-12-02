@@ -11,5 +11,5 @@ pub(super) fn about(ui: &mut egui::Ui, d: &mut Dialog) {
     ui.add_space(4.0);
     ui.label("A clean-room, open-source, Rust-native spreadsheet.");
     ui.label("Contributors: MozaffCells contributors.");
-    ui.hyperlink_to("smozaff.github.io/apps/gridcraft", "https://smozaff.github.io/");
+    ui.hyperlink_to("smozaff.github.io/apps/mozaffcells", "https://smozaff.github.io/");
 }

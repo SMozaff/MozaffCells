@@ -6,9 +6,9 @@
 //! in-cell editor with the finished text. Plain ASCII keeps using `Event::Text` (no regression).
 
 use egui::{Event, ImeEvent};
-use gridcraft_engine::Session;
-use gridcraft_engine::core::CellRef;
-use gridcraft_ui_egui::SheetApp;
+use mozaffcells_engine::Session;
+use mozaffcells_engine::core::CellRef;
+use mozaffcells_ui_egui::SheetApp;
 use serde_json::json;
 
 type Harness = egui_kittest::Harness<'static, SheetApp>;

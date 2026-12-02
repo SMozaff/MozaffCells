@@ -17,7 +17,7 @@
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use gridcraft_model::{Preserved, PreservedXml, Sheet};
+use mozaffcells_model::{Preserved, PreservedXml, Sheet};
 
 use crate::read::Ctx;
 use crate::xml::{El, esc_attr};

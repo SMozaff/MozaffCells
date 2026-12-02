@@ -4,7 +4,7 @@
 set -eu
 dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 readonly dir
-target="$dir/gridcraft-bin"
+target="$dir/mozaffcells-bin"
 readonly target
 profile_root="${XDG_DATA_HOME:-$HOME/.local/share}/io.github.smozaff.mozaffcells.nightly"
 readonly profile_root

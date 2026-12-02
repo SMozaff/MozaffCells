@@ -8,7 +8,7 @@ adapted from `storytold/photocraft#16594`. `producer_workflow_id` is the registe
 `nightly.yml` workflow id, read with:
 
 ```bash
-gh api repos/storytold/gridcraft/actions/workflows/nightly.yml --jq .id
+gh api repos/SMozaff/MozaffCells/actions/workflows/nightly.yml --jq .id
 ```
 
 The callers pass no platform secrets. The unsigned reusable caller's maximum OIDC/attestation
@@ -61,14 +61,14 @@ any Sonar debt snapshot) before `nightly-signer` is advanced to it.
 
 | Field | Value | Source |
 |---|---|---|
-| `repository_id` | `1408285582` | `gh api repos/storytold/gridcraft --jq .id` |
-| `producer_workflow_id` | `429713469` | `gh api repos/storytold/gridcraft/actions/workflows/nightly.yml` (path `.github/workflows/nightly.yml`, state `active`) |
+| `repository_id` | `1408285582` | `gh api repos/SMozaff/MozaffCells --jq .id` |
+| `producer_workflow_id` | `429713469` | `gh api repos/SMozaff/MozaffCells/actions/workflows/nightly.yml` (path `.github/workflows/nightly.yml`, state `active`) |
 | `producer_tooling_revision`, `signer_tooling_revision`, `producer_workflow_ref` | `3dee1822…` (the signer Windows fix (#375)) | The callers' pin |
 | `manual_actors` / `automatic_signer_actors` | the five release managers / `[]` | release-managers team (id 19837241) members who can push; equals the producer caller's `manual-actors` |
 | `max_age_seconds`, `max_artifact_bytes` | `86400`, `2147483648` | Go-live checklist |
 | `platforms` | three rows | Suite stable identities (Windows Authenticode publisher subject, Linux OpenPGP release key fingerprint, macOS Apple Developer ID team `REPLACE_WITH_YOUR_VALUE`) |
 | `candidate_policy.required_workflows` | CI (`ci.yml`, workflow `380135773`), 1 job (`gate / gate (ubuntu-24.04)`) | Workflow list API and recent green main push run |
-| `candidate_policy.sonar` | `storytold` / `storytold_gridcraft`, app `12526` | `sonar-project.properties`; the SonarCloud check on main commits |
+| `candidate_policy.sonar` | `storytold` / `smozaff_mozaffcells`, app `12526` | `sonar-project.properties`; the SonarCloud check on main commits |
 | Sonar `issue_types` / `debt` | `VULNERABILITY` / `[]` | Refresh from `api/issues/search` on main before promoting to `release` |
 
 ## Ownership and interface
@@ -78,7 +78,7 @@ any Sonar debt snapshot) before `nightly-signer` is advanced to it.
   may be passed or inherited.
 - `.github/workflows/nightly-sign.yml`: top-level signer registration, enabled for manual dispatch
   on `nightly-signer`, which carries a reviewed main commit. It rejects wrong repository/event/actual branch,
-  including same-name tags. Its constant whole-run concurrency (`gridcraft-nightly-release`) is distinct
+  including same-name tags. Its constant whole-run concurrency (`mozaffcells-nightly-release`) is distinct
   from stable, cancellation is off and `queue: max` must be hosted-qualified. The caller itself passes no
   credentials; only the shared callee's sign jobs bind the `release` environment.
 - Shared reusable entrypoints are `nightly-unsigned.yml` and `nightly-release.yml` in
@@ -93,7 +93,7 @@ any Sonar debt snapshot) before `nightly-signer` is advanced to it.
 - No nightly schedule is registered.
 - Producer and signer keep their exact context guards (every `if:` form and continuation line is read).
 - Manual actors are exactly the reviewed release managers in both `nightly.yml` and `.github/nightly-signing-policy.json`, with `automatic_signer_actors` empty.
-- Root serialization in `nightly-sign.yml` remains literal (`group: gridcraft-nightly-release`, `cancel-in-progress: false`); it carries no `queue:` key while actionlint 1.7.12 rejects that key, and the value is re-added when the hosted queue is qualified.
+- Root serialization in `nightly-sign.yml` remains literal (`group: mozaffcells-nightly-release`, `cancel-in-progress: false`); it carries no `queue:` key while actionlint 1.7.12 rejects that key, and the value is re-added when the hosted queue is qualified.
 - Installed policy v3 fields, bounds, platforms, candidate workflows, and Sonar identity match `sonar-project.properties` and the callers.
 - The `nightly-signer` trust-closure scan: no app workflow binds `environment:`, only
   `nightly-sign.yml` calls `nightly-release.yml` at a 40-hex SHA, and the only caller of the
@@ -106,7 +106,7 @@ separate identity with its own data root, and every format starts it through the
 protocol. None of this changes stable's behavior or the callers' authority.
 
 **Identity and version line.** `build.rs` maps `MOZAFFCELLS_BUILD_CHANNEL=nightly-v1` to
-`cfg(gridcraft_nightly_v1)` and refuses any other value; a nightly build requires the prepared
+`cfg(mozaffcells_nightly_v1)` and refuses any other value; a nightly build requires the prepared
 `MOZAFFCELLS_VERSION` and answers `--version` with exactly `MozaffCells <version> (nightly-v1)` — plain,
 and in the Launcher's `--launch-profile nightly-v1 --profile-root <abs> --version` form, before any
 root validation, logging, window or token. `packaging/nightly-common.sh`, `macos/nightly-verify.sh`
@@ -118,26 +118,26 @@ disagree. Stable still prints its Cargo version.
 inside that folder; `profile_root` refuses the stable rows in both directions, a relative or
 traversing root, a root that resolves through a link into a fenced folder, an inherited
 `FLATPAK_ID` other than `io.github.smozaff.mozaffcells.nightly`, and the running installation. Users get
-`${XDG_DATA_HOME:-$HOME/.local/share}/gridcraft-nightly/profile`, a sibling of stable's
-`<xdg>/gridcraft`, never an ancestor.
+`${XDG_DATA_HOME:-$HOME/.local/share}/mozaffcells-nightly/profile`, a sibling of stable's
+`<xdg>/mozaffcells`, never an ancestor.
 
-**Every Linux format ships a launcher.** The flat nightly tar's `gridcraft` is craft-common-actions'
+**Every Linux format ships a launcher.** The flat nightly tar's `mozaffcells` is craft-common-actions'
 shared launcher template (`scripts/nightly-launcher.sh.in` from #363, rendered for this app), so it always
 supplies its own profile; the packaged formats pass an already-supplied profile through.
 
 | Format | Launcher | GUI | Data root |
 |---|---|---|---|
-| deb/rpm | `/usr/bin/gridcraft-nightly` | `/usr/lib/gridcraft-nightly/gridcraft` | `<xdg>/gridcraft-nightly/profile` |
-| AppImage | `AppRun` (a script) and `usr/bin/gridcraft-nightly` | `usr/bin/gridcraft` | same |
-| flat nightly tar | `gridcraft` (the shared template) | `gridcraft-bin` | `<xdg>/io.github.smozaff.mozaffcells.nightly` |
-| plain tree tarball | `bin/gridcraft-nightly` | `bin/gridcraft` | `<xdg>/gridcraft-nightly/profile` |
-| Arch handoff | `bin/gridcraft-nightly` | `.gridcraft-nightly/gridcraft` | `<xdg>/gridcraft-nightly/profile` |
-| Flatpak bundle | `/app/bin/gridcraft-nightly` | `/app/bin/gridcraft` | the sandbox's own `~/.local/share` |
+| deb/rpm | `/usr/bin/mozaffcells-nightly` | `/usr/lib/mozaffcells-nightly/mozaffcells` | `<xdg>/mozaffcells-nightly/profile` |
+| AppImage | `AppRun` (a script) and `usr/bin/mozaffcells-nightly` | `usr/bin/mozaffcells` | same |
+| flat nightly tar | `mozaffcells` (the shared template) | `mozaffcells-bin` | `<xdg>/io.github.smozaff.mozaffcells.nightly` |
+| plain tree tarball | `bin/mozaffcells-nightly` | `bin/mozaffcells` | `<xdg>/mozaffcells-nightly/profile` |
+| Arch handoff | `bin/mozaffcells-nightly` | `.mozaffcells-nightly/mozaffcells` | `<xdg>/mozaffcells-nightly/profile` |
+| Flatpak bundle | `/app/bin/mozaffcells-nightly` | `/app/bin/mozaffcells` | the sandbox's own `~/.local/share` |
 
 The flat nightly tar uses the kit's standard layout: `<app>` is the launcher people run and
-`<app>-bin` is the GUI ELF it starts, so the shared Unix verifier can keep requiring `gridcraft`
+`<app>-bin` is the GUI ELF it starts, so the shared Unix verifier can keep requiring `mozaffcells`
 as the entrypoint. That launcher is the shared template: it resolves its own directory once and execs
-`gridcraft-bin` with `--launch-profile nightly-v1 --profile-root <xdg>/io.github.smozaff.mozaffcells.nightly --`
+`mozaffcells-bin` with `--launch-profile nightly-v1 --profile-root <xdg>/io.github.smozaff.mozaffcells.nightly --`
 and the user's arguments, asking a bare `--version`/`-V` in the Launcher's own form.
 
 **macOS and Windows.** `MozaffCells Nightly.app` (`CFBundleIdentifier

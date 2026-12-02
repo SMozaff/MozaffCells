@@ -2,10 +2,10 @@
 
 use egui::vec2;
 use egui_kittest::kittest::Queryable;
-use gridcraft_engine::Session;
-use gridcraft_engine::model::{CfRule, CfValueKind, Color};
-use gridcraft_ui_egui::SheetApp;
-use gridcraft_ui_egui::i18n::Language;
+use mozaffcells_engine::Session;
+use mozaffcells_engine::model::{CfRule, CfValueKind, Color};
+use mozaffcells_ui_egui::SheetApp;
+use mozaffcells_ui_egui::i18n::Language;
 use serde_json::json;
 
 fn harness() -> egui_kittest::Harness<'static, SheetApp> {

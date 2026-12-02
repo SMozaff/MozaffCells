@@ -3,8 +3,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use gridcraft_core::{DateSystem, RangeRef};
-use gridcraft_model::{
+use mozaffcells_core::{DateSystem, RangeRef};
+use mozaffcells_model::{
     CalcMode, CellPicture, DefinedName, PhoneticString, Sheet, ShowObjects, Style, StyleId, StyleTable, Visibility, Workbook, WorkbookView,
 };
 
@@ -46,7 +46,7 @@ pub struct Ctx<'a> {
     pub sheet_exts_dropped: Vec<String>,
     /// Cells of the worksheet being read whose formulas lack dynamic-array metadata (legacy
     /// formulas, evaluated with implicit intersection), collected per sheet.
-    pub legacy_formulas: Vec<gridcraft_core::CellRef>,
+    pub legacy_formulas: Vec<mozaffcells_core::CellRef>,
     /// Bytes charged so far for shared formulas expanded into dependent cells (see
     /// [`crate::sheet_read::MAX_SHARED_FORMULA_BYTES`]).
     pub shared_formula_bytes: u64,
@@ -305,7 +305,7 @@ fn read_workbook_properties(cx: &mut Ctx<'_>, wb: &mut Workbook, xml: &El) {
     }
     if let Some(f) = xml.child("fileSharing") {
         // The iterated hash has bare attribute names; the legacy one is `reservationPassword`.
-        wb.write_reservation = Some(gridcraft_model::WriteReservation {
+        wb.write_reservation = Some(mozaffcells_model::WriteReservation {
             user_name: f.attr("userName").unwrap_or("").to_string(),
             read_only_recommended: f.flag("readOnlyRecommended", false),
             password: crate::sheet_read::read_password(f, "").or_else(|| crate::sheet_read::read_password(f, "reservation")),
@@ -398,7 +398,7 @@ pub fn read_xlsx<'a>(bytes: &'a [u8], opts: crate::ReadOptions<'a>) -> Result<(W
     // Sheets. `file_to_model[i]` maps the i-th <sheet> to a model sheet index.
     let mut file_to_model: Vec<Option<usize>> = vec![];
     // Legacy formula cells per model sheet, rewritten once names and tables are known.
-    let mut legacy_formulas: Vec<(usize, Vec<gridcraft_core::CellRef>)> = vec![];
+    let mut legacy_formulas: Vec<(usize, Vec<mozaffcells_core::CellRef>)> = vec![];
     let mut pivot_caches = crate::pivot::CachesIn::new(&wb_xml, &wb_rels);
     pivot_caches.read_connections(&mut cx, &wb_rels);
     let sheet_els: Vec<&El> = wb_xml.child("sheets").map(|s| s.kids("sheet").collect()).unwrap_or_default();
@@ -599,10 +599,10 @@ pub fn parse_print_titles(text: &str) -> (TitleSpan, TitleSpan) {
         let p = strip_sheet(part.trim()).replace('$', "");
         let Some((a, b)) = p.split_once(':') else { continue };
         if let (Ok(r0), Ok(r1)) = (a.parse::<u32>(), b.parse::<u32>()) {
-            if r0 >= 1 && r1 >= r0 && r1 <= gridcraft_core::MAX_ROWS {
+            if r0 >= 1 && r1 >= r0 && r1 <= mozaffcells_core::MAX_ROWS {
                 rows = Some((r0 - 1, r1 - 1));
             }
-        } else if let (Some(c0), Some(c1)) = (gridcraft_core::letters_to_col(a), gridcraft_core::letters_to_col(b))
+        } else if let (Some(c0), Some(c1)) = (mozaffcells_core::letters_to_col(a), mozaffcells_core::letters_to_col(b))
             && c1 >= c0
         {
             cols = Some((c0, c1));

@@ -2,8 +2,8 @@
 //! assembled here from the spec's structures; no Excel-produced file is used. The expected
 //! rules are what the `.xlsx` reader gives for the same rule.
 
-use gridcraft_core::{CellRef, RangeRef};
-use gridcraft_model::{CfOperator, ErrorStyle, Validation, ValidationKind, Workbook};
+use mozaffcells_core::{CellRef, RangeRef};
+use mozaffcells_model::{CfOperator, ErrorStyle, Validation, ValidationKind, Workbook};
 
 use super::xls_tests::{cat, compound, rec, u16s};
 use crate::{ReadReport, read_xls};

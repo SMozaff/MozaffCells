@@ -1,5 +1,5 @@
 [package]
-name = "gridcraft-chart"
+name = "mozaffcells-chart"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,8 +9,8 @@ description = "MozaffCells charts: data resolution, layout into toolkit-free pri
 workspace = true
 
 [dependencies]
-gridcraft-core = { workspace = true }
-gridcraft-model = { workspace = true }
-gridcraft-calc = { workspace = true }
-gridcraft-numfmt = { workspace = true }
+mozaffcells-core = { workspace = true }
+mozaffcells-model = { workspace = true }
+mozaffcells-calc = { workspace = true }
+mozaffcells-numfmt = { workspace = true }
 serde = { workspace = true }

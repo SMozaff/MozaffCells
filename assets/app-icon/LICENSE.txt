@@ -1,5 +1,5 @@
-MozaffCells app icon (gridcraft.svg and every file derived from it in this directory:
-gridcraft-1024.png, gridcraft-macos-512.png, gridcraft.icns, gridcraft.ico, hicolor/).
+MozaffCells app icon (mozaffcells.svg and every file derived from it in this directory:
+mozaffcells-1024.png, mozaffcells-macos-512.png, mozaffcells.icns, mozaffcells.ico, hicolor/).
 
 PLACEHOLDER artwork: original work written for this project by MozaffCells contributors (simple
 hand-written SVG geometry). No third-party material. Licensed like the rest of MozaffCells, under

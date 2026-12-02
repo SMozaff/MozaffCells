@@ -1,5 +1,5 @@
 [package]
-name = "gridcraft-calc"
+name = "mozaffcells-calc"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,9 +9,9 @@ description = "MozaffCells calculation engine: dependency graph, recalculation, 
 workspace = true
 
 [dependencies]
-gridcraft-core = { workspace = true }
-gridcraft-formula = { workspace = true }
-gridcraft-functions = { workspace = true }
-gridcraft-numfmt = { workspace = true }
-gridcraft-model = { workspace = true }
+mozaffcells-core = { workspace = true }
+mozaffcells-formula = { workspace = true }
+mozaffcells-functions = { workspace = true }
+mozaffcells-numfmt = { workspace = true }
+mozaffcells-model = { workspace = true }
 log = { workspace = true }

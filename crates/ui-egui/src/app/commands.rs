@@ -92,7 +92,7 @@ impl SheetApp {
             && let Ok(r) = &r
             && let Some(chart) = r.get("chart").and_then(Json::as_u64).and_then(|id| u32::try_from(id).ok())
         {
-            self.selected_object = Some(gridcraft_engine::model::ObjRef::new(gridcraft_engine::model::ObjKind::Chart, chart));
+            self.selected_object = Some(mozaffcells_engine::model::ObjRef::new(mozaffcells_engine::model::ObjKind::Chart, chart));
         }
         if id == "file.exportPdf"
             && let Ok(r) = &r
@@ -174,7 +174,7 @@ impl SheetApp {
         if let Some(ed) = self.editor.as_mut() {
             ed.point_last_argument();
             if ed.can_point() {
-                self.session.mode = gridcraft_engine::Mode::Point;
+                self.session.mode = mozaffcells_engine::Mode::Point;
             }
         }
     }
@@ -468,7 +468,7 @@ impl SheetApp {
                 } else if self.services.download.is_some()
                     && let Ok(r) = self.run("file.saveBytes", json!({"format": "xlsx"}))
                     && let Some(dl) = &self.services.download
-                    && let Some(b) = r.get("base64").and_then(Json::as_str).and_then(gridcraft_engine::io::base64_decode)
+                    && let Some(b) = r.get("base64").and_then(Json::as_str).and_then(mozaffcells_engine::io::base64_decode)
                 {
                     let name = r.get("name").and_then(Json::as_str).unwrap_or("Book.xlsx").to_string();
                     dl(&name, &b);

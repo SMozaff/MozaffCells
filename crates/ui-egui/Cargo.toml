@@ -1,5 +1,5 @@
 [package]
-name = "gridcraft-ui-egui"
+name = "mozaffcells-ui-egui"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,15 +11,15 @@ workspace = true
 [dependencies]
 # The UI runtime that hosts this egui UI (`src/framework.rs`) and the framework dialogs, from the
 # one craft-libs revision every craft-libs dependency uses (see the root Cargo.toml).
-craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "8fa4db64a9bb943520259ea95331a303ba788f21" }
+craft-ui = { git = "https://github.com/SMozaff/craftlibs", rev = "327bacfd29927217aed94c52b9057841ef9d85c8" }
 craft-behavior = { workspace = true }
 craft-host = { workspace = true }
 craft-keymap = { workspace = true }
 craft-print = { workspace = true }
 craft-theme = { workspace = true }
 craft-window = { workspace = true }
-gridcraft-engine = { workspace = true }
-gridcraft-chart = { workspace = true }
+mozaffcells-engine = { workspace = true }
+mozaffcells-chart = { workspace = true }
 # `monochrome_emoji_fonts` restores the Noto Emoji and emoji-icon faces that 0.37 moved behind
 # this feature. The UI draws ✕, ◀, ↘ and 📋 as text; without these faces the strict kittest
 # harness (and a host with no symbol font) renders them as tofu.
@@ -42,7 +42,7 @@ zbus = "=5.19.0"
 [dev-dependencies]
 egui_kittest = { workspace = true, features = ["wgpu", "snapshot"] }
 epaint_default_fonts = { workspace = true }
-gridcraft-xlsx = { workspace = true, features = ["test-support"] }
+mozaffcells-xlsx = { workspace = true, features = ["test-support"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 craft-update = { workspace = true }

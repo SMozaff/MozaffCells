@@ -197,13 +197,13 @@ pub(super) fn solid_bar_x14(cf: &CondFormat, priority: u32) -> Option<String> {
 /// Whether formula `f` refers to a sheet other than `own`, and whether it refers to a 3-D span of
 /// sheets.
 fn sheet_refs(f: &str, own: &str) -> (bool, bool) {
-    let Ok(e) = gridcraft_formula::parse(f.trim_start_matches('=')) else { return (false, false) };
+    let Ok(e) = mozaffcells_formula::parse(f.trim_start_matches('=')) else { return (false, false) };
     let refs = e.references();
     let other = refs.iter().any(|r| match &r.sheet {
-        gridcraft_formula::SheetSel::Named(n) => !n.chars().flat_map(char::to_lowercase).eq(own.chars().flat_map(char::to_lowercase)),
+        mozaffcells_formula::SheetSel::Named(n) => !n.chars().flat_map(char::to_lowercase).eq(own.chars().flat_map(char::to_lowercase)),
         _ => false,
     });
-    let span = refs.iter().any(|r| matches!(r.sheet, gridcraft_formula::SheetSel::Span(..)));
+    let span = refs.iter().any(|r| matches!(r.sheet, mozaffcells_formula::SheetSel::Span(..)));
     (other, span)
 }
 

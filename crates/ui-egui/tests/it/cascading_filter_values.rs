@@ -2,10 +2,10 @@ use crate::common;
 
 use egui::{Event, Key, Modifiers, PointerButton};
 use egui_kittest::kittest::{NodeT, Queryable};
-use gridcraft_engine::Session;
-use gridcraft_engine::core::CellRef;
-use gridcraft_engine::model::{ObjKind, ObjRef};
-use gridcraft_ui_egui::grid;
+use mozaffcells_engine::Session;
+use mozaffcells_engine::core::CellRef;
+use mozaffcells_engine::model::{ObjKind, ObjRef};
+use mozaffcells_ui_egui::grid;
 use serde_json::json;
 
 fn key(h: &mut common::Harness, key: Key, modifiers: Modifiers) {
@@ -172,7 +172,7 @@ fn a_form_button_window_switch_keeps_the_incoming_filter_edits() {
     let app = h.state();
     let sh = app.session.doc().unwrap().wb.active().unwrap();
     let geo = grid::Geo::new(sh, app.grid.rect.unwrap(), app.view().scroll);
-    let at = gridcraft_ui_egui::chartview::object_rect(&geo, sh, ObjRef::new(ObjKind::Control, button)).unwrap().center();
+    let at = mozaffcells_ui_egui::chartview::object_rect(&geo, sh, ObjRef::new(ObjKind::Control, button)).unwrap().center();
     for pressed in [true, false] {
         h.input_mut().events.push(Event::ModifiersChanged(Modifiers::NONE));
         h.input_mut().events.push(Event::PointerMoved(at));

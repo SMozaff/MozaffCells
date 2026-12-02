@@ -1,6 +1,6 @@
-use gridcraft_core::{CellRef, Value};
-use gridcraft_engine::Session;
-use gridcraft_engine::calc::Calc;
+use mozaffcells_core::{CellRef, Value};
+use mozaffcells_engine::Session;
+use mozaffcells_engine::calc::Calc;
 use serde_json::{Value as Json, json};
 
 fn run(s: &mut Session, command: &str, params: Json) {

@@ -74,7 +74,7 @@ pub fn check_first_line(line: &str, token: &str) -> Result<Value, Value> {
 static TOKEN_ROOT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
 /// Choose the token folder for this process. Only a desktop app that owns its data root calls
-/// this; a client (`gridcraft-cli`, the MCP bridge) keeps reading the app's own folder.
+/// this; a client (`mozaffcells-cli`, the MCP bridge) keeps reading the app's own folder.
 pub fn set_token_root(dir: PathBuf) -> Result<(), String> {
     if !dir.is_absolute() {
         return Err("the control token folder must be absolute".into());
@@ -89,18 +89,18 @@ pub fn token_root() -> Option<PathBuf> {
 
 fn default_token_root() -> Option<PathBuf> {
     let dir = if cfg!(windows) {
-        PathBuf::from(std::env::var_os("USERPROFILE").filter(|v| !v.is_empty())?).join(".gridcraft")
+        PathBuf::from(std::env::var_os("USERPROFILE").filter(|v| !v.is_empty())?).join(".mozaffcells")
     } else if let Some(run) = std::env::var_os("XDG_RUNTIME_DIR").filter(|v| !v.is_empty()) {
-        PathBuf::from(run).join("gridcraft")
+        PathBuf::from(run).join("mozaffcells")
     } else {
-        PathBuf::from(std::env::var_os("HOME").filter(|v| !v.is_empty())?).join(".cache").join("gridcraft")
+        PathBuf::from(std::env::var_os("HOME").filter(|v| !v.is_empty())?).join(".cache").join("mozaffcells")
     };
     Some(dir)
 }
 
 /// Where the app writes the token it made for `port`, and where clients look for it: a folder
-/// only the user can open (`$XDG_RUNTIME_DIR/gridcraft`, else `~/.cache/gridcraft`; on Windows
-/// `%USERPROFILE%\.gridcraft`), file `control-<port>.token`. `None` when no such folder is known.
+/// only the user can open (`$XDG_RUNTIME_DIR/mozaffcells`, else `~/.cache/mozaffcells`; on Windows
+/// `%USERPROFILE%\.mozaffcells`), file `control-<port>.token`. `None` when no such folder is known.
 pub fn token_path(port: u16) -> Option<PathBuf> {
     Some(token_root()?.join(format!("control-{port}.token")))
 }

@@ -1,7 +1,7 @@
 # Flatpak manifest for the single-file bundle attached to every GitHub release
-# (gridcraft-<version>-linux-<arch>.flatpak). Build it with packaging/linux/flatpak-bundle.sh.
+# (mozaffcells-<version>-linux-<arch>.flatpak). Build it with packaging/linux/flatpak-bundle.sh.
 #
-# It repackages the release's own Linux tarball (gridcraft-<version>-linux-<arch>.tar.gz,
+# It repackages the release's own Linux tarball (mozaffcells-<version>-linux-<arch>.tar.gz,
 # built on Ubuntu 22.04 by package.sh) instead of compiling Rust inside flatpak-builder: no
 # network and no vendored crate sources during the build, a few seconds instead of 20+ minutes,
 # and byte-for-byte the same binaries as the AppImage/deb/rpm. The script unpacks the tarball
@@ -15,7 +15,7 @@ id: io.github.smozaff.mozaffcells
 runtime: org.freedesktop.Platform
 runtime-version: '25.08'
 sdk: org.freedesktop.Sdk
-command: gridcraft
+command: mozaffcells
 finish-args:
   # The shared updater inspects and updates this installation via flatpak-spawn --host.
   - --talk-name=org.freedesktop.Flatpak
@@ -93,17 +93,17 @@ modules:
           - '  esac'
           - 'fi'
           - 'exec "/app/libexec/cups/${0##*/}" "$@"'
-  - name: gridcraft
+  - name: mozaffcells
     buildsystem: simple
     build-commands:
-      - install -Dm755 bin/gridcraft /app/bin/gridcraft
-      # Headless CLI and MCP server: `flatpak run --command=gridcraft-cli io.github.smozaff.mozaffcells`.
-      - install -Dm755 bin/gridcraft-cli /app/bin/gridcraft-cli
+      - install -Dm755 bin/mozaffcells /app/bin/mozaffcells
+      # Headless CLI and MCP server: `flatpak run --command=mozaffcells-cli io.github.smozaff.mozaffcells`.
+      - install -Dm755 bin/mozaffcells-cli /app/bin/mozaffcells-cli
       - install -Dm644 share/applications/io.github.smozaff.mozaffcells.desktop /app/share/applications/io.github.smozaff.mozaffcells.desktop
       - install -Dm644 share/mime/packages/io.github.smozaff.mozaffcells.xml /app/share/mime/packages/io.github.smozaff.mozaffcells.xml
       # Already has the release's version and date substituted by package.sh.
       - install -Dm644 share/metainfo/io.github.smozaff.mozaffcells.metainfo.xml /app/share/metainfo/io.github.smozaff.mozaffcells.metainfo.xml
-      - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/gridcraft /app/share/doc/
+      - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/mozaffcells /app/share/doc/
     sources:
       - type: dir
         path: stage
