@@ -1,9 +1,9 @@
 [package]
-name = "mozaffcells-pdf"
+name = "gridcraft-pdf"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "MozaffCells PDF 1.7 writer with shaped Arabic text, vector drawing and RGBA images"
+description = "GridCraft PDF 1.7 writer with shaped Arabic text, vector drawing and RGBA images"
 readme = "README.md"
 
 [lints]
@@ -12,9 +12,7 @@ workspace = true
 [dependencies]
 craft-pdf.workspace = true
 craft-stream-codecs.workspace = true
-# Pinned to the release sharing read-fonts 0.41 with skrifa 0.44: `ShaperData::new` takes
-# `read_fonts::FontRef`, so harfrust and skrifa must resolve to one read-fonts version.
-harfrust = "=0.12.0"
+harfrust = "=0.16.2"
 skrifa = { workspace = true }
 unicode-bidi = "=0.3.18"
 
