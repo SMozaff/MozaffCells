@@ -39,8 +39,8 @@ function Get-PackageTemplate($Database) {
   finally { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($summary) }
 }
 function Test-DirectoryName([string] $DefaultDir, [string] $Name) {
-  # WiX writes "SHORT|Long" when a directory name is not a valid 8.3 name. MozaffCells is longer
-  # than ArtCraft was, so compare the long half instead of the raw DefaultDir.
+  # WiX writes "SHORT|Long" when a directory name is not a valid 8.3 name, and MozaffCells is not
+  # one, so compare the long half instead of the raw DefaultDir.
   $DefaultDir -eq $Name -or $DefaultDir -like "*|$Name"
 }
 $installer = $null; $database = $null; $session = $null
