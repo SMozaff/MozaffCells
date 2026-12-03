@@ -62,3 +62,34 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119
 
 ## This repository
 <!-- craft-agents:end -->
+
+MozaffCells is a spreadsheet application in Rust (egui/eframe for the desktop shell; the web build is the same engine compiled to WebAssembly). Product name: MozaffCells; crates, binaries, files and ids stay lowercase (`mozaffcells-*`, `io.github.smozaff.mozaffcells`). Shared components are pinned from `SMozaff/craftlibs` by git revision; keep every pin at one `rev`.
+
+Layout, by layer (`cargo xtask layers` checks it; register new crates in `xtask/src/layers.rs`):
+
+- L0: `core numfmt pdf sandbox` (no workspace dependencies). L1: `formula functions math`. L2: `calc model xlsx`. L3: `chart`. L5: `engine`, the session, command registry and `catalog.rs`. L6: `ui-egui` (the egui shell) and `mcp` (the MCP server). L7 apps: `apps/mozaffcells` (desktop), `apps/mozaffcells-cli` (headless CLI, MCP), `apps/mozaffcells-web`. `xtask/` is tooling and unchecked.
+- Every action is an engine command. `crates/engine/src/catalog.rs` `CATALOG` holds `(id, tab, group, label)`; a catalog entry counts as done when a command with its id is registered. Panels dispatch command ids, never mutate engine state directly.
+
+Checks for the crates you changed:
+
+```sh
+cargo test -p <crate>
+cargo clippy -p <crate> --all-targets -- -D warnings
+cargo xtask layers
+cargo xtask assets           # ATTRIBUTION.md covers every non-code asset
+cargo xtask parity --check   # docs/parity-checklist.md is current
+cargo xtask keytips --check  # generated keytips are current
+cargo xtask wasm             # L0-L6 plus mozaffcells-web
+cargo xtask ci               # all of the above, stops at the first failure
+```
+
+Conventions and paths:
+
+- `unsafe` is forbidden: the workspace sets `unsafe_code = "forbid"` and every crate repeats `#![forbid(unsafe_code)]`. No module allows it; if one ever must, name it here first.
+- Attribution file: `ATTRIBUTION.md`, one row per asset. Fonts are not listed there: they come from `SMozaff/craft-fonts` through `CRAFT_FONTS_DIR` (set `CRAFT_FONTS_REQUIRED=1` to fail instead of falling back).
+- Interface text: English is the key. Strings live in `crates/ui-egui/src/i18n.rs` with per-language tables in `crates/ui-egui/src/i18n/<lang>.rs` (18 languages today). `cargo xtask i18n-report` lists what each language still lacks; `docs/localization-parity.md` tracks parity.
+- Keytips: edit `crates/ui-egui/src/keytips/keytips.json`, then `cargo xtask keytips`; never hand-edit `crates/ui-egui/src/keytips/generated.rs`.
+- Parity marks (RFC-0052): `HEADLESS` in `xtask/src/parity.rs`, `id|headless|reach|why`. Only `no` or `partial` are written by hand; `yes` comes from the command registry, and a mark on a registered id fails the check.
+- Feature names: `docs/feature-names.md`. Architecture and design decisions: `docs/architecture.md`, `docs/decisions.md`; remaining gaps and roadmap: `docs/gaps.md`, `docs/roadmap.md`.
+- Packaging: `packaging/windows` (WiX v5 MSI plus a portable ZIP), `packaging/macos`, `packaging/linux`, `packaging/web`. Releasing is `docs/releasing.md`; a push to the `release` branch is a real release, the scheduled run is a dry run.
+- Dev log: `log/` (local, gitignored) and `plan/` (optional local notebook). No append-only progress log is tracked in this repository.
