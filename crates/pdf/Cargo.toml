@@ -14,7 +14,9 @@ craft-pdf.workspace = true
 craft-stream-codecs.workspace = true
 # Pinned to the release sharing read-fonts 0.41 with skrifa 0.44: `ShaperData::new` takes
 # `read_fonts::FontRef`, so harfrust and skrifa must resolve to one read-fonts version.
-harfrust = "=0.13.3"
+# harfrust 0.13.3+ pulls read-fonts 0.43, a different `FontRef` than skrifa's; keep 0.12.
+# (craftlibs' craft-font-catalog separately uses harfrust 0.13.3; it never meets this copy.)
+harfrust = "=0.12.0"
 skrifa = { workspace = true }
 unicode-bidi = "=0.3.18"
 
