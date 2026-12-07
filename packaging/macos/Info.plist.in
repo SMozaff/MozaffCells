@@ -80,6 +80,8 @@
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Alternate</string>
+      <key>CFBundleTypeIconFile</key>
+      <string>MozaffCells-Workbook</string>
       <key>LSItemContentTypes</key>
       <array>
         <string>org.openxmlformats.spreadsheetml.sheet</string>
@@ -96,6 +98,8 @@
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Alternate</string>
+      <key>CFBundleTypeIconFile</key>
+      <string>MozaffCells-Workbook</string>
       <key>LSItemContentTypes</key>
       <array>
         <string>org.openxmlformats.spreadsheetml.sheet.macroenabled</string>
@@ -110,6 +114,8 @@
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Alternate</string>
+      <key>CFBundleTypeIconFile</key>
+      <string>MozaffCells-Workbook</string>
       <key>LSItemContentTypes</key>
       <array>
         <string>public.comma-separated-values-text</string>
@@ -126,6 +132,8 @@
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Alternate</string>
+      <key>CFBundleTypeIconFile</key>
+      <string>MozaffCells-Workbook</string>
       <key>LSItemContentTypes</key>
       <array>
         <string>public.tab-separated-values-text</string>
@@ -143,6 +151,8 @@
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Alternate</string>
+      <key>CFBundleTypeIconFile</key>
+      <string>MozaffCells-Workbook</string>
       <key>LSItemContentTypes</key>
       <array>
         <string>com.microsoft.excel.sheet.binary.macroenabled</string>
@@ -159,6 +169,8 @@
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Alternate</string>
+      <key>CFBundleTypeIconFile</key>
+      <string>MozaffCells-Workbook</string>
       <key>LSItemContentTypes</key>
       <array>
         <string>org.oasis-open.opendocument.spreadsheet</string>

@@ -1,33 +1,18 @@
-# MozaffCells app icon (PLACEHOLDER)
+# MozaffCells icons
 
-**This icon is temporary.** Every Crafting App's icon is an engraved creature portrait that the
-product owner makes; MozaffCells's hasn't been made yet.
-Until it is, this placeholder stands in: a simple ledger page with a header row, a row-number
-column, a selected cell with its fill handle and a double rule under a total, on a full-bleed
-MozaffCells-green tile. It is original geometry written by hand for this repository, deliberately
-not modelled on any vendor's spreadsheet logo (no letters, no "X", no overlapping panels).
+The owner-supplied artwork in `Ref/` is the source for every icon variant. `MozaffCell Refrence
+Icon.png` is the application/launcher icon. `Excel files specific Icons.png` is the compatible-file
+icon used for files MozaffCells recognizes (XLSX, XLSM, XLSB, ODS, CSV and TSV).
 
-When the owner's art arrives, replace `mozaffcells.svg`, run `packaging/icons.sh`, update this
-README (provenance, creature) and the rows in `ATTRIBUTION.md`, and drop the word placeholder.
+The reference PNGs are kept unchanged. `packaging/reference-icons.py` generates the platform raster
+formats, embedded-image SVGs and Linux MIME type icons from those sources. macOS variants use the
+standard 824/1024 transparent margin. The nightly channel uses the same approved launcher artwork;
+its identity is presented by the channel name, not by a different logo.
 
-## Palette
+## Platform variants
 
-Exactly three colours:
-
-| Colour | Hex | Used for |
-|---|---|---|
-| Ink | `#0b0b0c` | Line work and contour |
-| Paper | `#efe9dc` | The page |
-| MozaffCells green (app colour, **proposed**) | `#1f9d55` | The full-bleed field and the header cells |
-
-The app colour is a proposal pending the owner's approval: MozaffCells green `#1f9d55`, with ink
-(darker) variant `#147a40` for text and accents on light backgrounds.
-
-## Geometry
-
-A 512 × 512 viewBox, clipped to a rounded square with `rx=112`. Windows and Linux use the full
-tile. The macOS icons (`.icns`, `mozaffcells-macos-512.png`) sit on Apple's grid: an 824/1024
-body with a transparent margin.
+Windows and Linux use full-square reference images. macOS app and document icons are centered with
+an 824/1024 body and transparent margin.
 
 ## Files
 
@@ -40,6 +25,8 @@ body with a transparent margin.
 | `mozaffcells.ico` | Windows exe icon, 16–256 px (embedded by `apps/mozaffcells/build.rs`) |
 | `hicolor/<size>/apps/io.github.smozaff.mozaffcells.png` | Linux icon theme, 16–512 px; the 256 px one is also the runtime window icon on Windows and Linux |
 | `hicolor/scalable/apps/io.github.smozaff.mozaffcells.svg` | Linux scalable icon |
+| `mozaffcells-workbook.ico` / `.icns` | Windows and macOS compatible-file association icon |
+| `hicolor/<size>/mimetypes/<mime-name>.png` | Linux compatible-file icons for recognized MIME types |
 | `LICENSE.txt` | MIT OR Apache-2.0 |
 
 The app ID is `io.github.smozaff.mozaffcells`. It's used for the hicolor icon names, the Wayland app
@@ -47,18 +34,16 @@ ID and `packaging/linux/io.github.smozaff.mozaffcells.desktop`.
 
 ## Regenerate
 
-Edit `mozaffcells.svg`, then run `packaging/icons.sh`. It needs `resvg`, and `iconutil` for the
-`.icns` (macOS only). It packs the `.ico` with `cargo xtask ico`.
+Run `packaging/icons.sh` after changing either reference image. It requires Python 3 with Pillow.
+Generated icons are committed, so builds do not depend on these tools.
 
 ## Nightly channel
 
-The nightly (`nightly-v1`) derivatives keep the artwork, geometry and the Mac padding unchanged and
-change only the field colour: `#1f9d55` in the stable icon, `#14532d` in
-`mozaffcells-nightly.svg`. There is no letter, badge or crescent; the app and the Launcher name the
-channel in text (`MozaffCells Nightly`, the `io.github.smozaff.mozaffcells.nightly-v1` window id).
+The nightly (`nightly-v1`) derivatives keep the approved launcher artwork identical to stable; the
+app and Launcher name the channel in text (`MozaffCells Nightly`, the
+`io.github.smozaff.mozaffcells.nightly-v1` window id).
 
-`mozaffcells-nightly.svg` is the vector master. `packaging/nightly-icons.py` renders every frame from
-it at its own size (never an upscale) and packs the nine-frame ICO and the eleven-slot ICNS; it
-uses `resvg` when present, else a headless Chrome. Each output's SHA-256, the palette and the
-method are recorded in [`nightly-provenance.json`](nightly-provenance.json), and
+`mozaffcells-nightly.svg` embeds the approved raster artwork. `packaging/nightly-icons.py` delegates
+to the shared Pillow-based generator and packs the nine-frame ICO and eleven-slot ICNS. Each
+output's SHA-256 and generation method are recorded in [`nightly-provenance.json`](nightly-provenance.json), and
 `python3 packaging/nightly-icons.py --check` verifies the committed files still match it.

@@ -1,9 +1,7 @@
-MozaffCells app icon (mozaffcells.svg and every file derived from it in this directory:
-mozaffcells-1024.png, mozaffcells-macos-512.png, mozaffcells.icns, mozaffcells.ico, hicolor/).
+MozaffCells launch and compatible-file icons, including their generated platform variants.
 
-PLACEHOLDER artwork: original work written for this project by MozaffCells contributors (simple
-hand-written SVG geometry). No third-party material. Licensed like the rest of MozaffCells, under
-either of
+Reference PNGs are supplied by Soheil Mozaffari, the project owner. Generated derivatives retain
+the reference artwork and are licensed like the rest of MozaffCells, under either of
 
   * Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
   * MIT license (https://opensource.org/licenses/MIT)

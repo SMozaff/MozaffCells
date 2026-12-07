@@ -6,6 +6,7 @@
     "mozaffcells.wxs"
   ],
   "icon": "assets/app-icon/mozaffcells.ico",
+  "workbookIcon": "assets/app-icon/mozaffcells-workbook.ico",
   "localization": [],
   "extensions": [],
   "payloads": [
@@ -29,7 +30,7 @@
       "-1",
       "Software\\Classes\\MozaffCells.Workbook\\DefaultIcon",
       "",
-      "\"[#MozaffcellsExe]\",0"
+      "\"[#MozaffcellsWorkbookIcon]\""
     ],
     [
       "-1",
@@ -47,7 +48,7 @@
       "-1",
       "Software\\Classes\\MozaffCells.TextData\\DefaultIcon",
       "",
-      "\"[#MozaffcellsExe]\",0"
+      "\"[#MozaffcellsWorkbookIcon]\""
     ],
     [
       "-1",

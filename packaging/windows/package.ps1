@@ -128,6 +128,7 @@ $Msi = Join-Path $Dist "mozaffcells-$Version-windows-$Arch.msi"
 Invoke-Native 'wix build' {
   wix build (Join-Path $PSScriptRoot 'mozaffcells.wxs') -arch $Arch `
     -d "Version=$MsiVersion" -d "BinDir=$Stage" -d "IconPath=$(Join-Path $Root 'assets\app-icon\mozaffcells.ico')" `
+    -d "WorkbookIconPath=$(Join-Path $Root 'assets\app-icon\mozaffcells-workbook.ico')" `
     -d "DocsDir=$Docs" -d "HasCraftFontLicences=$HasCraftFontLicences" `
     -o $Msi
 }

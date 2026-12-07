@@ -1,33 +1,30 @@
 {
-  "title": "MozaffCells nightly deep-background icons",
+  "title": "MozaffCells nightly reference-artwork icons",
   "author": "Soheil Mozaffari",
   "license": "MIT OR Apache-2.0",
   "inputs": [
     {
-      "path": "assets/app-icon/mozaffcells-nightly.svg",
-      "sha256": "671748d45b785a840cf6ad062024c008e4704edc8925bed986dac2558438516b",
-      "purpose": "vector master for every frame"
+      "path": "assets/Ref/MozaffCell Refrence Icon.png",
+      "sha256": "08225dc158224206e5ac55fa8689b411a53fa561d01125b566516ffc2b64cc9a",
+      "purpose": "owner-supplied source artwork"
     },
     {
-      "path": "assets/app-icon/mozaffcells.svg",
-      "sha256": "a4c55f2f52893b319862b610c006af83da9f097a4112b5a982b8ba95f43d2850",
-      "purpose": "stable artwork this is derived from"
+      "path": "assets/app-icon/mozaffcells-nightly.svg",
+      "sha256": "d35846ac6d62f3d66521857f34b057187ba4b6b20c47d9bac4f0dbec3229c6dc",
+      "purpose": "embedded-raster rendering source"
     }
   ],
   "method": {
-    "kind": "vector render of the project-owned artwork with only its field colour deepened",
-    "stable_field": "#1f9d55",
-    "nightly_field": "#14532d",
-    "unchanged": "ink #0b0b0c, paper #efe9dc, every path, stroke width and the 824/1024 Mac padding",
-    "sizes": "each frame rendered at its own size, never upscaled",
-    "renderer": "chrome",
-    "generator": "packaging/nightly-icons.py"
+    "kind": "Pillow Lanczos resampling of the owner-supplied launch artwork",
+    "sizes": "each output resized directly from the 1254px reference image",
+    "renderer": "Pillow (Lanczos resampling)",
+    "generator": "packaging/reference-icons.py"
   },
   "outputs": {
-    "mozaffcells-nightly.png": "f06a2507dbd07c307d3b3e46eb2b7d849c29cc51f56114d61091d68d9d59e0d0",
-    "mozaffcells-nightly-1024.png": "914314b91dd214132bc017503d88197ca1537fab0de144a59cc65e03a03be400",
-    "mozaffcells-nightly.ico": "20cdb98a65c157f1db67800d439730b2c5dd564722d615d2b9483dc948f6e751",
-    "mozaffcells-nightly.icns": "e8fb90269660151b8ab1370bbd7194f5bae29888aa44959cf4c48110dcdebe9a"
+    "mozaffcells-nightly.png": "dafb432aa92ddaa53e430104d87bace58daefe1df4d93ec9affc9146b3ab6da6",
+    "mozaffcells-nightly-1024.png": "faad14f6e687689397952bda2a77f9c28dd38d4772c8b621f66c9b0b60c42be1",
+    "mozaffcells-nightly.ico": "f0ecd164872fe4e99ae5a8371611c43b6c8e8a9a770d566aa580b90f0b31c80d",
+    "mozaffcells-nightly.icns": "1ffe12d49eccbe03d47a650ed3cbe6be0ec212f1705b57a7ca384a3c4dbbe33b"
   },
   "ico_frame_sizes": [
     16,

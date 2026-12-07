@@ -117,6 +117,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
 cp "$WORK/bin/mozaffcells" "$APP/Contents/MacOS/MozaffCells"
 cp "$ROOT/assets/app-icon/mozaffcells.icns" "$APP/Contents/Resources/MozaffCells.icns"
+cp "$ROOT/assets/app-icon/mozaffcells-workbook.icns" "$APP/Contents/Resources/MozaffCells-Workbook.icns"
 # Bundled dependency font notices are installed before the app is signed.
 cp "$ROOT/NOTICE" "$ROOT/ATTRIBUTION.md" "$APP/Contents/Resources/"
 # Licences of the embedded craft-fonts fonts (only when built with CRAFT_FONTS_DIR).

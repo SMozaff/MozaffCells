@@ -162,10 +162,10 @@
         <!-- ProgIds: how Explorer opens a file with MozaffCells. Nothing here sets HKCR\.<ext>'s
              default value, so the user's current default app is left alone. -->
         <RegistryValue Root="HKMU" Key="Software\Classes\MozaffCells.Workbook" Value="MozaffCells Workbook" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\MozaffCells.Workbook\DefaultIcon" Value="&quot;[#MozaffcellsExe]&quot;,0" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\MozaffCells.Workbook\DefaultIcon" Value="&quot;[#MozaffcellsWorkbookIcon]&quot;" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\MozaffCells.Workbook\shell\open\command" Value="&quot;[#MozaffcellsExe]&quot; &quot;%1&quot;" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\MozaffCells.TextData" Value="MozaffCells Text Data" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\MozaffCells.TextData\DefaultIcon" Value="&quot;[#MozaffcellsExe]&quot;,0" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\MozaffCells.TextData\DefaultIcon" Value="&quot;[#MozaffcellsWorkbookIcon]&quot;" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\MozaffCells.TextData\shell\open\command" Value="&quot;[#MozaffcellsExe]&quot; &quot;%1&quot;" Type="string" />
 
         <!-- "Open with": Windows reads only the value names under OpenWithProgids; the data is
@@ -187,6 +187,10 @@
         <RegistryValue Root="HKMU" Key="Software\MozaffCells\Capabilities\FileAssociations" Name=".tsv" Value="MozaffCells.TextData" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\RegisteredApplications" Name="MozaffCells" Value="Software\MozaffCells\Capabilities" Type="string" />
       <RegistryValue Root="HKMU" Key="Software\MozaffCells" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+      </Component>
+
+      <Component Id="MozaffcellsWorkbookFileIcon">
+        <File Id="MozaffcellsWorkbookIcon" Source="$(var.WorkbookIconPath)" Name="mozaffcells-workbook.ico" KeyPath="yes" />
       </Component>
 
       <Component Id="MozaffcellsCli">

@@ -173,7 +173,8 @@ $packages = @()
 foreach ($version in '90.0.0', '90.0.1', '90.0.2') {
   $msi = Join-Path $WorkDir "mozaffcells-$version.msi"
   & wix build (Join-Path $PSScriptRoot 'mozaffcells.wxs') -arch x64 `
-    -d "Version=$version" -d "BinDir=$Bin" -d "IconPath=$Icon" -o $msi | Write-Host
+    -d "Version=$version" -d "BinDir=$Bin" -d "IconPath=$Icon" `
+    -d "WorkbookIconPath=$(Join-Path $Root 'assets\app-icon\mozaffcells-workbook.ico')" -o $msi | Write-Host
   if ($LASTEXITCODE -ne 0) { throw "WiX failed to build $version" }
   $packages += [pscustomobject]@{ Path = $msi; Code = (Get-ProductCode $msi); Version = $version }
 }

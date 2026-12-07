@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Render the MozaffCells Nightly icon set from assets/app-icon/mozaffcells-nightly.svg.
+"""Generate the MozaffCells Nightly icon set from the supplied launch-icon PNG.
 
 The stable set is made by packaging/icons.sh (resvg + `cargo xtask ico` + iconutil). This does the
 same for the Nightly channel, with the same geometry: Windows and Linux use the full-bleed tile,
 macOS uses the 824/1024 padded tile. Every frame is rendered at its own size; nothing is upscaled.
 
-Needs one vector renderer: `resvg` (what icons.sh uses), else a headless Chrome
-(`chrome-headless-shell` or `chromium`/`google-chrome`) drawing the SVG on a transparent page at
-device scale 1. The `.ico` and `.icns` containers are written here so the set needs no macOS.
+Requires Pillow. The `.ico` and `.icns` containers are written here so generation needs no macOS.
 
 Usage: packaging/nightly-icons.py [--renderer auto|resvg|chrome] [--check]
 
@@ -136,54 +134,25 @@ def digest(path):
 
 
 def render_all(kind):
-    renderer, program = renderer_argv(kind)
-    svg_text = SVG.read_text()
-    padded = mac_svg(svg_text)
-    with tempfile.TemporaryDirectory() as work:
-        work = Path(work)
-
-        def draw(source, size, name):
-            if not source.strip():
-                die(f"empty SVG for {name}")
-            out = work / "tile.svg"
-            out.write_text(source)
-            (render_resvg if renderer == "resvg" else render_chrome)(program, source, size, work / name)
-            data = (work / name).read_bytes()
-            if png_size(data) != (size, size):
-                die(f"{name}: expected {size}x{size}, got {png_size(data)}")
-            if not has_alpha(data):
-                die(f"{name}: the render has no alpha channel")
-            return data
-
-        # Full-bleed tile: the Linux tar icon (256) and the Windows ICO frames.
-        tile = {size: draw(svg_text, size, f"tile-{size}.png") for size in sorted({256} | set(ICO_SIZES))}
-        (ICONS / "mozaffcells-nightly.png").write_bytes(tile[256])
-        (ICONS / "mozaffcells-nightly.ico").write_bytes(pack_ico([tile[size] for size in ICO_SIZES]))
-        # Padded macOS tile: the 1024 master, the ICNS slots and the runtime Dock render.
-        mac = {size: draw(padded, size, f"mac-{size}.png") for size in MAC_PNG_SIZES}
-        (ICONS / "mozaffcells-nightly-1024.png").write_bytes(mac[1024])
-        (ICONS / "mozaffcells-nightly.icns").write_bytes(pack_icns([(kind, mac[size]) for kind, size in ICNS_SLOTS]))
-    write_provenance(renderer)
+    subprocess.run([sys.executable, str(ROOT / "packaging" / "reference-icons.py")], check=True)
+    write_provenance("Pillow (Lanczos resampling)")
 
 
 def write_provenance(renderer):
     outputs = ("mozaffcells-nightly.png", "mozaffcells-nightly-1024.png", "mozaffcells-nightly.ico", "mozaffcells-nightly.icns")
     provenance = {
-        "title": "MozaffCells nightly deep-background icons",
+        "title": "MozaffCells nightly reference-artwork icons",
         "author": "Soheil Mozaffari",
         "license": "MIT OR Apache-2.0",
         "inputs": [
-            {"path": "assets/app-icon/mozaffcells-nightly.svg", "sha256": digest(SVG), "purpose": "vector master for every frame"},
-            {"path": "assets/app-icon/mozaffcells.svg", "sha256": digest(ICONS / "mozaffcells.svg"), "purpose": "stable artwork this is derived from"},
+            {"path": "assets/Ref/MozaffCell Refrence Icon.png", "sha256": digest(ROOT / "assets" / "Ref" / "MozaffCell Refrence Icon.png"), "purpose": "owner-supplied source artwork"},
+            {"path": "assets/app-icon/mozaffcells-nightly.svg", "sha256": digest(SVG), "purpose": "embedded-raster rendering source"},
         ],
         "method": {
-            "kind": "vector render of the project-owned artwork with only its field colour deepened",
-            "stable_field": "#1f9d55",
-            "nightly_field": "#14532d",
-            "unchanged": "ink #0b0b0c, paper #efe9dc, every path, stroke width and the 824/1024 Mac padding",
-            "sizes": "each frame rendered at its own size, never upscaled",
+            "kind": "Pillow Lanczos resampling of the owner-supplied launch artwork",
+            "sizes": "each output resized directly from the 1254px reference image",
             "renderer": renderer,
-            "generator": "packaging/nightly-icons.py",
+            "generator": "packaging/reference-icons.py",
         },
         "outputs": {name: digest(ICONS / name) for name in outputs},
         "ico_frame_sizes": list(ICO_SIZES),
