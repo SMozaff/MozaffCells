@@ -216,6 +216,16 @@ if has deb || has rpm; then
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
     install -Dm644 "$NIGHTLY_ICON" \
       "$NFPM_STAGE/usr/share/icons/hicolor/256x256/apps/$NIGHTLY_DESK_ID.png"
+  else
+    # Stable packages ship MozaffCells' own app icon but not shared MIME-type icons: those are
+    # already provided by shared-mime-info or an installed package, and writing over them breaks
+    # installation (dpkg: trying to overwrite '.../mimetypes/<type>.png', which is also in package
+    # <other>). Keep a private nfpm stage for stable too, leaving $STAGE (tarball, AppImage) intact.
+    NFPM_STAGE="$WORK/nfpm-root"
+    rm -rf "$NFPM_STAGE"
+    cp -R "$STAGE" "$NFPM_STAGE"
+    find "$NFPM_STAGE/usr/share/icons/hicolor" -path '*/mimetypes/*' -type f -delete 2>/dev/null || true
+    find "$NFPM_STAGE/usr/share/icons/hicolor" -name mimetypes -type d -empty -delete 2>/dev/null || true
   fi
   # nfpm expands env vars in fields like `version` and `arch`, but not in `contents[].src`.
   # A nightly package keeps its GUI under /usr/lib behind usr/bin/mozaffcells-nightly (see
