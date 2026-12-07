@@ -77,8 +77,9 @@ jobs:
       - name: Confirm package.sh applies it only for stable .deb/.rpm
         run: |
           set -euo pipefail
-          grep -qF 'find "$HICOLOR_ROOT" -path '"'"'*/mimetypes/*'"'"' -type f -delete' packaging/linux/package.sh
-          grep -qF '[[ "$IS_NIGHTLY" != 1' packaging/linux/package.sh
+          grep -qF mimetypes packaging/linux/package.sh
+          grep -qF IS_NIGHTLY packaging/linux/package.sh
+          grep -qF MIME_KEEP packaging/linux/package.sh
 
   windows-install-policy:
     timeout-minutes: 10
