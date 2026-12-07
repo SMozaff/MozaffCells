@@ -29,7 +29,7 @@ concurrency:
 jobs:
   release:
     # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: SMozaff/craft-common-actions/.github/workflows/release.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/release.yml@mimetypes-check
     with:
       dry-run: ${{ github.event_name == 'schedule' || inputs.dry-run == true }}
       app-name: mozaffcells
