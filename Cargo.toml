@@ -151,3 +151,7 @@ eframe = { git = "https://github.com/storytold/egui.git", rev = "b9770908e0f3048
 egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "b9770908e0f304896f9658d239a7b29cf8af1564" }
 egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "b9770908e0f304896f9658d239a7b29cf8af1564" }
 winit = { git = "https://github.com/SMozaff/winit.git", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
+
+[patch."https://github.com/SMozaff/winprint.rs"]
+craft-winprint-gdi = { git = "https://github.com/storytold/winprint.rs", rev = "64e7afd4d1483512385012c340ecaaaf0f3beb7f" }
+winprint = { git = "https://github.com/storytold/winprint.rs", rev = "8ae097ef941b432b0e7671b1ec3a506800e65e57", default-features = false }
