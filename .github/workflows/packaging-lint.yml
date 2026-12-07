@@ -41,6 +41,45 @@ jobs:
       - name: Check the committed nightly icons still match their provenance
         run: python3 packaging/nightly-icons.py --check
 
+  deb-no-shared-mimetypes:
+    name: .deb ships no shared hicolor MIME-type icons
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify hicolor/mimetypes is filtered out for .deb, restored afterwards
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          root="$tmp/hicolor"
+          mkdir -p "$root/16x16/mimetypes" "$root/16x16/apps" "$root/scalable/mimetypes" "$root/scalable/apps"
+          touch "$root/16x16/mimetypes/text-csv.png" "$root/16x16/apps/io.github.smozaff.mozaffcells.png" "$root/scalable/mimetypes/text-csv.svg"
+          keep="$tmp/hicolor-keep"
+          cp -R "$root" "$keep"
+          find "$root" -path '*/mimetypes/*' -type f -delete 2>/dev/null || true
+          find "$root" -name mimetypes -type d -empty -delete 2>/dev/null || true
+          [ ! -e "$root/16x16/mimetypes/text-csv.png" ] || { echo "mimetypes file not removed"; exit 1; }
+          [ ! -e "$root/scalable/mimetypes/text-csv.svg" ] || { echo "scalable mimetypes file not removed"; exit 1; }
+          [ -e "$root/16x16/apps/io.github.smozaff.mozaffcells.png" ] || { echo "app icon removed"; exit 1; }
+          rm -rf "$root"
+          cp -R "$keep" "$root"
+          [ -e "$root/16x16/mimetypes/text-csv.png" ] || { echo "mimetypes not restored"; exit 1; }
+          echo "filter + restore OK"
+      - name: Confirm package.sh applies it only for stable .deb/.rpm
+        run: |
+          set -euo pipefail
+          grep -qF 'find "$HICOLOR_ROOT" -path '"'"'*/mimetypes/*'"'"' -type f -delete' packaging/linux/package.sh
+          grep -qF '[[ "$IS_NIGHTLY" != 1' packaging/linux/package.sh
+
   windows-install-policy:
     timeout-minutes: 10
     name: Windows installation policy (no app build)
