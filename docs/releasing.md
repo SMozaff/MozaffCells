@@ -291,8 +291,8 @@ Shared crates come from immutable `rev = "<sha>"` pins (never branches), so a re
 
 | Source | Rev | Use |
 |---|---|---|
-| `SMozaff/craftlibs` | `955e669e4b112b0c487fb4d71b7a4dd139825b02` | craft-update, file-format crates, craft-mcp-server |
-| `SMozaff/craftlibs` | `36f42c1e55923f842d6ab409a7cb555d729fd066` | craft-nightly |
+| `storytold/craft-libs` | `955e669e4b112b0c487fb4d71b7a4dd139825b02` | craft-update, file-format crates, craft-mcp-server |
+| `storytold/craft-libs` | `36f42c1e55923f842d6ab409a7cb555d729fd066` | craft-nightly |
 | `SMozaff/egui` | `b9770908e0f304896f9658d239a7b29cf8af1564` | egui stack (`[patch.crates-io]`) |
 | `SMozaff/winit` | `a517b3846ee8457d84ee4975110bfda6797c44dc` | winit |
 | `SMozaff/vectorcraft` | `6b3a6b8788ebcb420d69449199cbdf323888d27e` | transitive, through craftlibs |

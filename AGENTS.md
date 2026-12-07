@@ -63,7 +63,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119
 ## This repository
 <!-- craft-agents:end -->
 
-MozaffCells is a spreadsheet application in Rust (egui/eframe for the desktop shell; the web build is the same engine compiled to WebAssembly). Product name: MozaffCells; crates, binaries, files and ids stay lowercase (`mozaffcells-*`, `io.github.smozaff.mozaffcells`). Shared components are pinned from `SMozaff/craftlibs` by git revision; keep every pin at one `rev`.
+MozaffCells is a spreadsheet application in Rust (egui/eframe for the desktop shell; the web build is the same engine compiled to WebAssembly). Product name: MozaffCells; crates, binaries, files and ids stay lowercase (`mozaffcells-*`, `io.github.smozaff.mozaffcells`). Shared components are pinned from `storytold/craft-libs` by git revision; keep every pin at one `rev`.
 
 Layout, by layer (`cargo xtask layers` checks it; register new crates in `xtask/src/layers.rs`):
 

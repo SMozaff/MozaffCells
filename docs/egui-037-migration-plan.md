@@ -23,7 +23,7 @@ source anchors, baseline inventories and proposed steps below are historical rec
 this status governs current pins and acceptance. Final commit/source/CI bindings are in
 `final-landing/grid-publication0865` in the migration task evidence.
 
-Scope: `SMozaff/MozaffCells` only. The shared `SMozaff/craftlibs`, egui fork and winit fork are
+Scope: `SMozaff/MozaffCells` only. The shared `storytold/craft-libs`, egui fork and winit fork are
 dependencies of this plan, not files this plan changes. Application document models, commands, undo
 semantics, XLSX persistence and UI policy remain owned by MozaffCells.
 

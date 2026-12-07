@@ -16,10 +16,10 @@ path = "src/main.rs"
 [dependencies]
 mozaffcells-engine = { workspace = true }
 mozaffcells-ui-egui = { workspace = true }
-# The host messages (SMozaff/craftlibs): one contract and one bridge for the web builds.
+# The host messages (storytold/craft-libs): one contract and one bridge for the web builds.
 # The page command API (craft-libs#413): window.mozaffcells over the control channel.
-craft-web-api = { git = "https://github.com/SMozaff/craftlibs", rev = "955e669e4b112b0c487fb4d71b7a4dd139825b02", version = "0.1.0" }
-craft-web-host = { git = "https://github.com/SMozaff/craftlibs", rev = "955e669e4b112b0c487fb4d71b7a4dd139825b02", version = "0.1.0" }
+craft-web-api = { git = "https://github.com/storytold/craft-libs", rev = "955e669e4b112b0c487fb4d71b7a4dd139825b02", version = "0.1.0" }
+craft-web-host = { git = "https://github.com/storytold/craft-libs", rev = "955e669e4b112b0c487fb4d71b7a4dd139825b02", version = "0.1.0" }
 egui = { workspace = true }
 log = { workspace = true }
 serde_json = { workspace = true }
