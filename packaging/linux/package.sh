@@ -216,16 +216,6 @@ if has deb || has rpm; then
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
     install -Dm644 "$NIGHTLY_ICON" \
       "$NFPM_STAGE/usr/share/icons/hicolor/256x256/apps/$NIGHTLY_DESK_ID.png"
-  else
-    # Stable packages ship MozaffCells' own app icon but not shared MIME-type icons: those are
-    # already provided by shared-mime-info or an installed package, and writing over them breaks
-    # installation (dpkg: trying to overwrite '.../mimetypes/<type>.png', which is also in package
-    # <other>). Keep a private nfpm stage for stable too, leaving $STAGE (tarball, AppImage) intact.
-    NFPM_STAGE="$WORK/nfpm-root"
-    rm -rf "$NFPM_STAGE"
-    cp -R "$STAGE" "$NFPM_STAGE"
-    find "$NFPM_STAGE/usr/share/icons/hicolor" -path '*/mimetypes/*' -type f -delete 2>/dev/null || true
-    find "$NFPM_STAGE/usr/share/icons/hicolor" -name mimetypes -type d -empty -delete 2>/dev/null || true
   fi
   # nfpm expands env vars in fields like `version` and `arch`, but not in `contents[].src`.
   # A nightly package keeps its GUI under /usr/lib behind usr/bin/mozaffcells-nightly (see
@@ -236,9 +226,27 @@ if has deb || has rpm; then
   [[ -e "$NFPM_STAGE/usr/lib/mozaffcells-nightly/mozaffcells" ]] || DROP_LIB_ENTRY='\|^  - src: \${STAGE}/usr/lib/mozaffcells-nightly/mozaffcells|,+2d;'
   # shellcheck disable=SC2016
   sed "${DROP_LIB_ENTRY}s|\${STAGE}|$NFPM_STAGE|g;s|\${NFPM_BIN}|$NFPM_BIN|g;s|\${NFPM_CLI}|$NFPM_CLI|g" "$HERE/nfpm.yaml" >"$WORK/nfpm.yaml"
+  # Shared MIME-type icons in hicolor/mimetypes are already shipped by shared-mime-info or an
+  # installed package; shipping over them breaks installation (dpkg: trying to overwrite
+  # '.../mimetypes/<type>.png', which is also in package <other>). Keep MozaffCells' app icon but
+  # drop hicolor/mimetypes just for .deb/.rpm. $STAGE also feeds tarball/AppImage/Flatpak, which
+  # don't collide, so restore it afterwards. Nightly has already stripped hicolor.
+  HICOLOR_ROOT="$STAGE/usr/share/icons/hicolor"
+  MIME_KEEP=""
+  if [[ "$IS_NIGHTLY" != 1 && -d "$HICOLOR_ROOT" ]]; then
+    MIME_KEEP="$WORK/hicolor-keep"
+    rm -rf "$MIME_KEEP"
+    cp -R "$HICOLOR_ROOT" "$MIME_KEEP"
+    find "$HICOLOR_ROOT" -path '*/mimetypes/*' -type f -delete 2>/dev/null || true
+    find "$HICOLOR_ROOT" -name mimetypes -type d -empty -delete 2>/dev/null || true
+  fi
   for fmt in deb rpm; do
     if has "$fmt"; then (cd "$ROOT" && nfpm package -f "$WORK/nfpm.yaml" -p "$fmt" -t "$DIST/$BASENAME.$fmt"); fi
   done
+  if [[ -n "$MIME_KEEP" ]]; then
+    rm -rf "$HICOLOR_ROOT"
+    cp -R "$MIME_KEEP" "$HICOLOR_ROOT"
+  fi
 fi
 
 # ---- AppImage -----------------------------------------------------------------------------------
