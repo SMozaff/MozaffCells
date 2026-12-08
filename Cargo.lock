@@ -1118,9 +1118,9 @@ name = "craft-font-catalog"
 version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=955e669e4b112b0c487fb4d71b7a4dd139825b02#955e669e4b112b0c487fb4d71b7a4dd139825b02"
 dependencies = [
- "harfrust 0.13.3",
+ "harfrust 0.12.0",
  "kurbo",
- "skrifa 0.47.0",
+ "skrifa 0.44.0",
  "thiserror 2.0.21",
  "unicode-bidi",
  "unicode-segmentation",
@@ -2351,9 +2351,9 @@ dependencies = [
 
 [[package]]
 name = "fancy-regex"
-version = "0.20.2"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0a2e16b9a584b602f1e0e5e22c30ca0906786088c27500653e432d086def8b53"
+checksum = "6e24cb5a94bcae1e5408b0effca5cd7172ea3c5755049c5f3af4cd283a165298"
 dependencies = [
  "bit-set 0.8.0",
  "regex-automata",
@@ -3938,7 +3938,7 @@ dependencies = [
  "mozaffcells-engine",
  "mozaffcells-mcp",
  "mozaffcells-sandbox",
- "quick-xml 0.42.0",
+ "quick-xml 0.41.0",
  "serde_json",
  "zip",
 ]
@@ -4044,9 +4044,9 @@ version = "0.20.0"
 dependencies = [
  "craft-pdf",
  "craft-stream-codecs",
- "harfrust 0.13.3",
+ "harfrust 0.12.0",
  "sha2 0.11.3",
- "skrifa 0.47.0",
+ "skrifa 0.44.0",
  "unicode-bidi",
 ]
 
@@ -4084,7 +4084,7 @@ dependencies = [
  "mozaffcells-xlsx",
  "serde",
  "serde_json",
- "skrifa 0.47.0",
+ "skrifa 0.44.0",
  "sys-locale",
  "toml",
  "unicode-bidi",
@@ -4131,7 +4131,7 @@ dependencies = [
  "mozaffcells-functions",
  "mozaffcells-math",
  "mozaffcells-model",
- "quick-xml 0.42.0",
+ "quick-xml 0.41.0",
  "sha2 0.11.3",
  "thiserror 2.0.21",
  "zip",
@@ -5128,7 +5128,7 @@ checksum = "327a4cb2ad49dc48adfdc9da89e22c64d488b508c67a044d71ba729e4521a285"
 dependencies = [
  "base64 0.23.1",
  "indexmap",
- "quick-xml 0.42.0",
+ "quick-xml 0.41.0",
  "serde",
  "time",
 ]
