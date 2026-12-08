@@ -1118,9 +1118,9 @@ name = "craft-font-catalog"
 version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=955e669e4b112b0c487fb4d71b7a4dd139825b02#955e669e4b112b0c487fb4d71b7a4dd139825b02"
 dependencies = [
- "harfrust 0.12.0",
+ "harfrust 0.13.3",
  "kurbo",
- "skrifa 0.44.0",
+ "skrifa 0.47.0",
  "thiserror 2.0.21",
  "unicode-bidi",
  "unicode-segmentation",
@@ -5128,7 +5128,7 @@ checksum = "327a4cb2ad49dc48adfdc9da89e22c64d488b508c67a044d71ba729e4521a285"
 dependencies = [
  "base64 0.23.1",
  "indexmap",
- "quick-xml 0.41.0",
+ "quick-xml 0.42.0",
  "serde",
  "time",
 ]
