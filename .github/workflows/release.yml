@@ -20,6 +20,10 @@ concurrency:
 
 jobs:
   packages:
+    # The reusable workflow declares write scopes even for jobs skipped in dry-run mode.
+    permissions:
+      contents: write
+      packages: write
     uses: SMozaff/craft-common-actions/.github/workflows/release.yml@09aef925af3492a438c90c5659d451c17dc958e4
     with:
       dry-run: true
@@ -78,7 +82,7 @@ jobs:
           fi
           bash packaging/macos/package.sh --arch "${{ matrix.arch }}" --skip-build
           ditto -c -k --keepParent target/macos-package/MozaffCells.app "dist/release/mozaffcells-macos-${{ matrix.arch }}-portable.zip"
-          (cd dist/release && shasum -a 256 ./* > SHA256SUMS.txt.tmp && mv SHA256SUMS.txt.tmp SHA256SUMS.txt)
+          (cd dist/release && shasum -a 256 ./*.dmg ./*.zip > SHA256SUMS.txt)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: macos-${{ matrix.arch }}-applications
