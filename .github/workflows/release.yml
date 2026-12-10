@@ -19,22 +19,159 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  packages:
-    # The reusable workflow declares write scopes even for jobs skipped in dry-run mode.
-    permissions:
-      contents: write
-      packages: write
-    uses: SMozaff/craft-common-actions/.github/workflows/release.yml@09aef925af3492a438c90c5659d451c17dc958e4
-    with:
-      dry-run: true
-      app-name: mozaffcells
-      app-title: MozaffCells
-      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
-      has-web: true
-      has-riscv64: true
-      has-freebsd: true
-      has-arch: true
-      publish: false
+  runner-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "GitHub hosted runner started successfully"
+
+  windows:
+    name: Windows ${{ matrix.arch }} installer and portable
+    runs-on: windows-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, target: x86_64-pc-windows-msvc }
+          - { arch: arm64, target: aarch64-pc-windows-msvc }
+    env:
+      CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+      CRAFT_FONTS_REQUIRED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.95 --profile minimal
+          rustup override set 1.95
+      - name: Install target and WiX
+        shell: pwsh
+        run: |
+          rustup target add ${{ matrix.target }}
+          dotnet tool install --tool-path "$env:RUNNER_TEMP/wix" wix --version 5.0.2
+          "$env:RUNNER_TEMP/wix" >> $env:GITHUB_PATH
+      - name: Build installer and portable archive
+        shell: pwsh
+        run: ./packaging/windows/package.ps1 -Arch ${{ matrix.arch }}
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem dist/release -File | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          } | Set-Content -Encoding ascii dist/release/SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: windows-${{ matrix.arch }}-applications
+          path: dist/release/*
+          if-no-files-found: error
+
+  linux:
+    name: Linux ${{ matrix.arch }} installer and portable
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-22.04 }
+          - { arch: aarch64, runner: ubuntu-22.04-arm }
+    env:
+      CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+      CRAFT_FONTS_REQUIRED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.95 --profile minimal
+          rustup override set 1.95
+      - name: Native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgtk-3-dev libfontconfig1-dev libfreetype-dev libgl1-mesa-dev libasound2-dev desktop-file-utils appstream zsync
+      - name: Install verified nfpm
+        shell: bash
+        run: |
+          arch=$(dpkg --print-architecture)
+          case "$arch" in
+            amd64) sum=3f1cf344bd0b57373ca55636a78c08b0491f7293d609a456a9ac3b0b150fda97;;
+            arm64) sum=27419eb382695a7942be8ad52259f3ec1854fad001b3ae4baed34ce39a223b97;;
+            *) exit 1;;
+          esac
+          curl --proto '=https' --proto-redir '=https' -fL --retry 3 -o "$RUNNER_TEMP/nfpm.deb" "https://github.com/goreleaser/nfpm/releases/download/v2.47.0/nfpm_2.47.0_$arch.deb"
+          echo "$sum  $RUNNER_TEMP/nfpm.deb" | sha256sum -c -
+          sudo dpkg -i "$RUNNER_TEMP/nfpm.deb"
+      - name: Build DEB, RPM, AppImage and tarball
+        run: bash packaging/linux/package.sh
+      - name: Checksums
+        shell: bash
+        run: |
+          cd dist/release
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: linux-${{ matrix.arch }}-applications
+          path: dist/release/*
+          if-no-files-found: error
+
+      - name: Build Flatpak
+        run: |
+          sudo apt-get install -y flatpak flatpak-builder librsvg2-common
+          bash packaging/linux/flatpak-bundle.sh --no-test
+          (cd dist/release && sha256sum -- *.flatpak > SHA256SUMS-flatpak.txt)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: flatpak-${{ matrix.arch }}
+          path: |
+            dist/release/*.flatpak
+            dist/release/SHA256SUMS-flatpak.txt
+          if-no-files-found: error
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.95 --profile minimal
+          rustup override set 1.95
+      - name: Install web toolchain
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo install trunk --version 0.21.14 --locked
+      - name: Package web app
+        run: bash packaging/web/package.sh
+      - name: Checksums
+        shell: bash
+        run: |
+          cd dist/release
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: web-application
+          path: dist/release/*
+          if-no-files-found: error
 
   macos:
     name: macOS ${{ matrix.arch }} installer and portable
@@ -86,5 +223,357 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: macos-${{ matrix.arch }}-applications
+          path: dist/release/*
+          if-no-files-found: error
+
+  freebsd:
+    name: FreeBSD ${{ matrix.arch }} portable
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+    env:
+      APP_NAME: mozaffcells
+      ARCH: ${{ matrix.arch }}
+      CARGO_HOME: /var/tmp/craft-cargo
+      CARGO_TARGET_DIR: /var/tmp/craft-target
+      CARGO_INCREMENTAL: 0
+      CARGO_BUILD_JOBS: 4
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+      - name: Reclaim unused hosted toolchains
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "::group::Host capacity before cleanup"
+          df -B1 / "$RUNNER_TEMP" "$GITHUB_WORKSPACE"
+          df -i / "$RUNNER_TEMP" "$GITHUB_WORKSPACE"
+          echo "::endgroup::"
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          echo "::group::Host capacity after cleanup"
+          df -B1 / "$RUNNER_TEMP" "$GITHUB_WORKSPACE"
+          df -i / "$RUNNER_TEMP" "$GITHUB_WORKSPACE"
+          echo "::endgroup::"
+      # The runner has about 16 GB of RAM, so the 20 GB guest's cold memory goes to a host
+      # swap file on ext4, as in freebsd.yml. FreeBSD itself keeps no swap on ZFS.
+      - name: Add host swap for the VM
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo fallocate -l 16G /craft-vm-swap
+          sudo chmod 600 /craft-vm-swap
+          sudo mkswap /craft-vm-swap >/dev/null
+          sudo swapon /craft-vm-swap
+          swapon --show
+          free -b
+      # The VM action runs every ssh command with UserKnownHostsFile=/dev/null, so ssh prints
+      # "Permanently added '[127.0.0.1]:10022'" on each connection. The action appends its own
+      # entries to ~/.ssh/config after this one, and ssh keeps the first value it reads.
+      - name: Quiet ssh host key notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf 'Host *\n  LogLevel ERROR\n' >> ~/.ssh/config
+          chmod 600 ~/.ssh/config
+      - name: Start the FreeBSD VM
+        uses: step-security/freebsd-vm@a2f5754275f7b0d5cea7f2762c9960727950f128 # v1.5.9
+        with:
+          release: '15.1'
+          # Always an x86_64 guest, which KVM accelerates: aarch64 is cross-compiled in it,
+          # because an emulated aarch64 guest takes over 5 hours for most apps (#39).
+          usesh: true
+          cpu: 4
+          mem: 20480
+          copyback: false
+          # A pull request run neither restores nor saves the VM image and apt caches, so it adds
+          # no entry scoped to its merge ref.
+          disable-cache: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_target' }}
+          envs: "APP_NAME CARGO_HOME CARGO_TARGET_DIR CARGO_INCREMENTAL CARGO_BUILD_JOBS CARGO_PROFILE_RELEASE_CODEGEN_UNITS ARCH"
+          prepare: |
+            # Keep rustup/proxies outside the Cargo data cache.
+            unset CARGO_HOME CARGO_TARGET_DIR
+            # The final ThinLTO link of a large app (photocraft's bin, lto=thin, codegen-units=1) was
+            # SIGKILLed when the 12 GB guest ran out of memory: the image's root is ZFS with no ARC
+            # limit, so the ARC kept the target dir's pages. Cap it as freebsd.yml does. (No swap
+            # file: swap on a ZFS-backed file can hang FreeBSD under memory pressure; the image has a
+            # 1 GB swap partition.) Print disk, swap and memory so the next OOM is easy to diagnose.
+            # vm.pageout_oom_seq is raised from 12 to 120 as in freebsd.yml, so the kernel keeps
+            # reclaiming the host-swapped guest memory instead of killing rustc.
+            if [ "$(uname -s)" = FreeBSD ]; then
+              if sysctl -n vfs.zfs.arc_max >/dev/null 2>&1; then
+                sysctl vfs.zfs.arc_max=1073741824 || echo "::warning::could not cap the ZFS ARC"
+              fi
+              sysctl vm.pageout_oom_seq=120 || echo "::warning::could not set vm.pageout_oom_seq"
+              df -h / /var/tmp || true
+              swapctl -l || true
+              sysctl -n hw.physmem || true
+            fi
+            if [ "${{ matrix.arch }}" = aarch64 ]; then
+              # The host compiler and the aarch64 standard library come from the amd64 and
+              # aarch64 lang/rust packages, which must be the same build. "latest" can build
+              # them days apart; the quarterly branch keeps them in step.
+              mkdir -p /usr/local/etc/pkg/repos
+              printf 'FreeBSD-ports: { url: "https://pkg.FreeBSD.org/${ABI}/quarterly" }\n' > /usr/local/etc/pkg/repos/FreeBSD.conf
+              pkg update -f -q
+            fi
+            pkg install -y rsync bash git curl pkgconf cmake-core python3 libxkbcommon wayland libX11 libXcursor libXrandr libXi libxcb mesa-libs vulkan-loader gtk3 webkit2-gtk_41 libsoup3 fontconfig freetype2 alsa-lib
+            # aarch64-unknown-freebsd is a tier-3 Rust target: rustup publishes no toolchain
+            # or standard library for it ("installer for platform not found"), so use
+            # FreeBSD's lang/rust package.
+            if [ "${{ matrix.arch }}" = aarch64 ]; then
+              pkg install -y rust
+            else
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+            fi
+      # Keep this step identical to the one in freebsd.yml; tests/test_freebsd.py checks it.
+      - name: Set up the aarch64 cross toolchain
+        if: matrix.arch == 'aarch64'
+        shell: freebsd {0}
+        run: |
+          set -eu
+          # Stable Rust, no -Zbuild-std: the aarch64 standard library is copied from FreeBSD's
+          # aarch64 lang/rust package, and C code links with base clang and lld against an
+          # arm64 sysroot (base.txz plus the libraries the prepare step installs).
+          target=aarch64-unknown-freebsd
+          X=/var/tmp/craft-cross
+          S=$X/sysroot
+          mkdir -p "$X/db" "$X/cache" "$S"
+          release=$(freebsd-version -u | sed 's/-p[0-9]*$//')
+          P="-o ABI=FreeBSD:${release%%.*}:aarch64 -o OSVERSION=$(uname -U) -o PKG_DBDIR=$X/db -o PKG_CACHEDIR=$X/cache -o IGNORE_OSVERSION=yes"
+          pkg $P update -q
+          host=$(pkg query %v rust)
+          cross=$(pkg $P rquery %v rust)
+          # FreeBSD pkg versions are upstream[_PORTREVISION][,epoch]. The amd64
+          # and aarch64 lang/rust packages can land days apart with only a
+          # rebuild suffix different (for example 1.98.1_1 vs 1.98.1). rustc
+          # itself rejects an incompatible std (E0514), so a same-release
+          # rebuild is safe.
+          pkg_rust_upstream() {
+            v=${1%,*}
+            printf '%s\n' "$v" | sed 's/_[0-9][0-9]*$//'
+          }
+          if [ "$host" != "$cross" ]; then
+            echo "::notice::lang/rust is $host for amd64 but $cross for aarch64"
+          fi
+          if [ "$(pkg_rust_upstream "$host")" != "$(pkg_rust_upstream "$cross")" ]; then
+            echo "error: lang/rust is $host for amd64 but $cross for aarch64; the standard library must match the compiler" >&2
+            exit 1
+          fi
+          pkg $P fetch -y -q rust
+          # pkg links each name-version.pkg to its hashed file.
+          tar -xf "$X/cache/rust-$cross.pkg" -C "$X" --include "*usr/local/lib/rustlib/$target/*"
+          cp -R "$X/usr/local/lib/rustlib/$target" /usr/local/lib/rustlib/
+          base=https://download.freebsd.org/releases/arm64/aarch64/$release
+          # Bound transient network retries; never extract an unverified partial file.
+          # 15.1-RELEASE base.txz is ~148 MB. A 180s cap is shorter than a typical
+          # download from the FreeBSD guest, and deleting the partial on each retry
+          # starts the 148 MB transfer over. Resume the .part file and allow 600s.
+          fetch_release_file() {
+            url=$1
+            destination=$2
+            attempt=1
+            while [ "$attempt" -le 3 ]; do
+              if curl -fL --proto =https --proto-redir =https --connect-timeout 20 --max-time 600 \
+                -C - -o "$destination.part" "$url"; then
+                mv "$destination.part" "$destination"
+                return 0
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "error: could not fetch $url after $attempt attempts" >&2
+                rm -f "$destination.part"
+                return 1
+              fi
+              sleep "$((attempt * 5))"
+              attempt=$((attempt + 1))
+            done
+          }
+          fetch_release_file "$base/MANIFEST" "$X/MANIFEST"
+          fetch_release_file "$base/base.txz" "$X/base.txz"
+          if [ "$(awk '$1 == "base.txz" { print $2 }' "$X/MANIFEST")" != "$(sha256 -q "$X/base.txz")" ]; then
+            echo "error: arm64 base.txz does not match its MANIFEST" >&2
+            exit 1
+          fi
+          tar -xf "$X/base.txz" -C "$S" ./lib ./usr/lib ./usr/include ./usr/libdata ./usr/share
+          # The libraries the prepare step installs; the build tools and fonts stay host-only.
+          # xorgproto provides xproto, renderproto, kbproto and xextproto .pc files that
+          # GTK's public dependency chain needs, but that are not runtime dependencies.
+          pkg $P fetch -y -q -d libxkbcommon wayland libX11 libXcursor libXrandr libXi libxcb mesa-libs vulkan-loader gtk3 webkit2-gtk_41 libsoup3 fontconfig freetype2 alsa-lib xorgproto
+          for p in "$X"/cache/*.pkg; do
+            # pkg names each fetched archive with a symlink to its hashed cache file.
+            # tar follows the link; skipping links here leaves the sysroot without any ports.
+            [ -e "$p" ] || continue
+            case "$p" in */rust-*) continue ;; esac
+            tar -xf "$p" -C "$S" --exclude '+*'
+          done
+          if [ ! -f "$S/usr/local/libdata/pkgconfig/gdk-3.0.pc" ]; then
+            echo "error: aarch64 sysroot is missing gtk3's gdk-3.0.pc" >&2
+            exit 1
+          fi
+          for tool in cc c++; do
+            printf '#!/bin/sh\nexec %s --target=%s%s --sysroot=%s -fuse-ld=lld -I%s/usr/local/include -L%s/usr/local/lib -Wl,-rpath-link,%s/usr/local/lib "$@"\n' \
+              "$tool" "$target" "${release%%-*}" "$S" "$S" "$S" "$S" > "$X/$tool"
+            chmod +x "$X/$tool"
+          done
+          cat > "$X/env" <<EOF
+          export CARGO_BUILD_TARGET=$target
+          export CARGO_TARGET_AARCH64_UNKNOWN_FREEBSD_LINKER=$X/cc
+          export CC_aarch64_unknown_freebsd=$X/cc CXX_aarch64_unknown_freebsd=$X/c++ AR_aarch64_unknown_freebsd=/usr/bin/ar
+          export PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG_SYSROOT_DIR=$S
+          export PKG_CONFIG_PATH=$S/usr/local/libdata/pkgconfig:$S/usr/local/lib/pkgconfig:$S/usr/local/share/pkgconfig:$S/usr/share/pkgconfig:$S/usr/libdata/pkgconfig
+          export PKG_CONFIG_LIBDIR=$S/usr/local/libdata/pkgconfig:$S/usr/local/lib/pkgconfig:$S/usr/local/share/pkgconfig:$S/usr/share/pkgconfig:$S/usr/libdata/pkgconfig
+          EOF
+          . "$X/env"
+          if [ "${CARGO_BUILD_TARGET:-}" != "$target" ]; then
+            echo "error: $X/env did not set CARGO_BUILD_TARGET=$target" >&2
+            cat "$X/env" >&2 || true
+            exit 1
+          fi
+          if ! pkg-config --exists gdk-3.0; then
+            echo "error: pkg-config cannot resolve gdk-3.0 from the aarch64 sysroot" >&2
+            ls -l "$S/usr/local/libdata/pkgconfig/gdk-3.0.pc" >&2
+            sed -n '1,100p' "$S/usr/local/libdata/pkgconfig/gdk-3.0.pc" >&2
+            pkg-config --print-errors --exists gdk-3.0 || true
+            pkg-config --debug --print-errors --modversion gdk-3.0 || true
+            exit 1
+          fi
+          rustc --print target-libdir --target "$target"
+      - name: Compile and package
+        shell: freebsd {0}
+        timeout-minutes: 260
+        run: |
+          set -eu
+          [ ! -f "$HOME/.cargo/env" ] || . "$HOME/.cargo/env"
+          git config --global --add safe.directory "$PWD"
+          if [ "$ARCH" = aarch64 ]; then
+            . /var/tmp/craft-cross/env
+            test "$CARGO_BUILD_TARGET" = aarch64-unknown-freebsd
+          fi
+          export CRAFT_FONTS_DIR="$PWD/craft-fonts" CRAFT_FONTS_REQUIRED=1
+          bash packaging/freebsd/package.sh
+      - name: Copy release archives from the VM
+        run: |
+          mkdir -p dist/release
+          rsync -a --timeout=1800 --rsync-path='env PATH=/usr/local/bin:/usr/bin:/bin rsync' \
+            -e 'ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=60 -o ConnectTimeout=120' \
+            "freebsd:$GITHUB_WORKSPACE/dist/release/" dist/release/
+      - name: Checksums
+        run: |
+          cd dist/release
+          sha256sum -- *.tar.gz > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: freebsd-${{ matrix.arch }}-applications
+          path: dist/release/*
+          if-no-files-found: error
+
+  riscv64:
+    name: Linux RISC-V 64 installer and portable
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+      CRAFT_FONTS_REQUIRED: '1'
+      GLIBC_FLOOR: '2.39'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.95 --profile minimal
+          rustup override set 1.95
+      - name: Install cross compilation dependencies
+        run: |
+          rustup target add riscv64gc-unknown-linux-gnu
+          sudo dpkg --add-architecture riscv64
+          sudo bash packaging/linux/select-riscv64-mirrors.sh
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu libc6-dev-riscv64-cross libc6-dev:riscv64 qemu-user libxkbcommon-dev:riscv64 libwayland-dev:riscv64 libx11-dev:riscv64 libxrandr-dev:riscv64 libxi-dev:riscv64 libgl1-mesa-dev:riscv64 libasound2-dev:riscv64 pkg-config desktop-file-utils appstream
+      - name: Install verified nfpm
+        shell: bash
+        run: |
+          arch=$(dpkg --print-architecture)
+          case "$arch" in
+            amd64) sum=3f1cf344bd0b57373ca55636a78c08b0491f7293d609a456a9ac3b0b150fda97;;
+            arm64) sum=27419eb382695a7942be8ad52259f3ec1854fad001b3ae4baed34ce39a223b97;;
+            *) exit 1;;
+          esac
+          curl --proto '=https' --proto-redir '=https' -fL --retry 3 -o "$RUNNER_TEMP/nfpm.deb" "https://github.com/goreleaser/nfpm/releases/download/v2.47.0/nfpm_2.47.0_$arch.deb"
+          echo "$sum  $RUNNER_TEMP/nfpm.deb" | sha256sum -c -
+          sudo dpkg -i "$RUNNER_TEMP/nfpm.deb"
+      - name: Build packages
+        env:
+          CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER: riscv64-linux-gnu-gcc
+          PKG_CONFIG_SYSROOT_DIR: /
+          PKG_CONFIG_PATH: /usr/lib/riscv64-linux-gnu/pkgconfig:/usr/share/pkgconfig
+          PKG_CONFIG_ALLOW_CROSS: '1'
+          CROSS_ARCH: riscv64
+          CROSS_TARGET: riscv64gc-unknown-linux-gnu
+          CROSS_COMPILE: riscv64-linux-gnu-
+          EMULATOR: qemu-riscv64
+          QEMU_LD_PREFIX: /usr/riscv64-linux-gnu
+        run: bash packaging/linux/package.sh --formats "deb rpm tar"
+      - name: Checksums
+        run: |
+          cd dist/release
+          sha256sum -- *.deb *.rpm *.tar.gz > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: linux-riscv64-applications
+          path: dist/release/*
+          if-no-files-found: error
+
+  arch-linux:
+    name: Arch Linux ${{ matrix.arch }} installer
+    needs: linux
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: linux-${{ matrix.arch }}-applications
+          path: dist/linux
+      - name: Build Arch package
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          chmod +x packaging/linux/arch/*.sh
+          files=(dist/linux/mozaffcells-*-linux-"${TARGET_ARCH}".tar.gz)
+          test "${#files[@]}" = 1
+          test -f "${files[0]}"
+          TARBALL="${files[0]}" bash packaging/linux/arch/run.sh
+          cd dist/release
+          sha256sum -- *.pkg.tar.zst > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: arch-linux-${{ matrix.arch }}-applications
           path: dist/release/*
           if-no-files-found: error
