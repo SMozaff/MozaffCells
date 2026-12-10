@@ -135,10 +135,13 @@ jobs:
         run: |
           sudo apt-get install -y flatpak flatpak-builder librsvg2-common
           bash packaging/linux/flatpak-bundle.sh --no-test
+          (cd dist/release && sha256sum -- *.flatpak > SHA256SUMS-flatpak.txt)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: flatpak-${{ matrix.arch }}
-          path: dist/release/*.flatpak
+          path: |
+            dist/release/*.flatpak
+            dist/release/SHA256SUMS-flatpak.txt
           if-no-files-found: error
 
   web:
@@ -537,5 +540,40 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: linux-riscv64-applications
+          path: dist/release/*
+          if-no-files-found: error
+
+  arch-linux:
+    name: Arch Linux ${{ matrix.arch }} installer
+    needs: linux
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: linux-${{ matrix.arch }}-applications
+          path: dist/linux
+      - name: Build Arch package
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          chmod +x packaging/linux/arch/*.sh
+          files=(dist/linux/mozaffcells-*-linux-"${TARGET_ARCH}".tar.gz)
+          test "${#files[@]}" = 1
+          test -f "${files[0]}"
+          TARBALL="${files[0]}" bash packaging/linux/arch/run.sh
+          cd dist/release
+          sha256sum -- *.pkg.tar.zst > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: arch-linux-${{ matrix.arch }}-applications
           path: dist/release/*
           if-no-files-found: error
