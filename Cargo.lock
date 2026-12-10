@@ -4131,7 +4131,7 @@ dependencies = [
  "mozaffcells-functions",
  "mozaffcells-math",
  "mozaffcells-model",
- "quick-xml 0.42.0",
+ "quick-xml 0.41.0",
  "sha2 0.11.3",
  "thiserror 2.0.21",
  "zip",
