@@ -70,7 +70,7 @@ regex = { version = "1", default-features = false, features = ["std", "unicode",
 # 0.42 replaced quick-xml's byte API with a str API; `crates/xlsx` (xml.rs,
 # passthrough) is written against the byte API, as at Init. Restore the 0.41 pin
 # that dependabot's 0.42 bump (180aa74) broke.
-quick-xml = "0.42"
+quick-xml = "0.41"
 zip = { version = "9.8.2", default-features = false, features = ["deflate"] }
 sha2 = { version = "0.11", default-features = false }
 # Verifying SHA-1 iterated protection hashes (`crates/model/src/password.rs`).
