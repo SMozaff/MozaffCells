@@ -19,22 +19,156 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  packages:
-    # The reusable workflow declares write scopes even for jobs skipped in dry-run mode.
-    permissions:
-      contents: write
-      packages: write
-    uses: SMozaff/craft-common-actions/.github/workflows/release.yml@09aef925af3492a438c90c5659d451c17dc958e4
-    with:
-      dry-run: true
-      app-name: mozaffcells
-      app-title: MozaffCells
-      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
-      has-web: true
-      has-riscv64: true
-      has-freebsd: true
-      has-arch: true
-      publish: false
+  runner-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "GitHub hosted runner started successfully"
+
+  windows:
+    name: Windows ${{ matrix.arch }} installer and portable
+    runs-on: windows-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, target: x86_64-pc-windows-msvc }
+          - { arch: arm64, target: aarch64-pc-windows-msvc }
+    env:
+      CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+      CRAFT_FONTS_REQUIRED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.95 --profile minimal
+          rustup override set 1.95
+      - name: Install target and WiX
+        shell: pwsh
+        run: |
+          rustup target add ${{ matrix.target }}
+          dotnet tool install --tool-path "$env:RUNNER_TEMP/wix" wix --version 5.0.2
+          "$env:RUNNER_TEMP/wix" >> $env:GITHUB_PATH
+      - name: Build installer and portable archive
+        shell: pwsh
+        run: ./packaging/windows/package.ps1 -Arch ${{ matrix.arch }}
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem dist/release -File | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          } | Set-Content -Encoding ascii dist/release/SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: windows-${{ matrix.arch }}-applications
+          path: dist/release/*
+          if-no-files-found: error
+
+  linux:
+    name: Linux ${{ matrix.arch }} installer and portable
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-22.04 }
+          - { arch: aarch64, runner: ubuntu-22.04-arm }
+    env:
+      CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+      CRAFT_FONTS_REQUIRED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.95 --profile minimal
+          rustup override set 1.95
+      - name: Native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgtk-3-dev libfontconfig1-dev libfreetype-dev libgl1-mesa-dev libasound2-dev desktop-file-utils appstream zsync
+      - name: Install verified nfpm
+        shell: bash
+        run: |
+          arch=$(dpkg --print-architecture)
+          case "$arch" in
+            amd64) sum=3f1cf344bd0b57373ca55636a78c08b0491f7293d609a456a9ac3b0b150fda97;;
+            arm64) sum=27419eb382695a7942be8ad52259f3ec1854fad001b3ae4baed34ce39a223b97;;
+            *) exit 1;;
+          esac
+          curl --proto '=https' --proto-redir '=https' -fL --retry 3 -o "$RUNNER_TEMP/nfpm.deb" "https://github.com/goreleaser/nfpm/releases/download/v2.47.0/nfpm_2.47.0_$arch.deb"
+          echo "$sum  $RUNNER_TEMP/nfpm.deb" | sha256sum -c -
+          sudo dpkg -i "$RUNNER_TEMP/nfpm.deb"
+      - name: Build DEB, RPM, AppImage and tarball
+        run: bash packaging/linux/package.sh
+      - name: Checksums
+        shell: bash
+        run: |
+          cd dist/release
+          sha256sum -- * > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: linux-${{ matrix.arch }}-applications
+          path: dist/release/*
+          if-no-files-found: error
+
+      - name: Build Flatpak
+        run: |
+          sudo apt-get install -y flatpak flatpak-builder librsvg2-common
+          bash packaging/linux/flatpak-bundle.sh --no-test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: flatpak-${{ matrix.arch }}
+          path: dist/release/*.flatpak
+          if-no-files-found: error
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.95 --profile minimal
+          rustup override set 1.95
+      - name: Install web toolchain
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo install trunk --version 0.21.14 --locked
+      - name: Package web app
+        run: bash packaging/web/package.sh
+      - name: Checksums
+        shell: bash
+        run: |
+          cd dist/release
+          sha256sum -- * > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: web-application
+          path: dist/release/*
+          if-no-files-found: error
 
   macos:
     name: macOS ${{ matrix.arch }} installer and portable
