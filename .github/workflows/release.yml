@@ -124,7 +124,7 @@ jobs:
         shell: bash
         run: |
           cd dist/release
-          sha256sum -- * > SHA256SUMS.txt
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: linux-${{ matrix.arch }}-applications
@@ -163,7 +163,7 @@ jobs:
         shell: bash
         run: |
           cd dist/release
-          sha256sum -- * > SHA256SUMS.txt
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: web-application
@@ -473,5 +473,69 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: freebsd-${{ matrix.arch }}-applications
+          path: dist/release/*
+          if-no-files-found: error
+
+  riscv64:
+    name: Linux RISC-V 64 installer and portable
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+      CRAFT_FONTS_REQUIRED: '1'
+      GLIBC_FLOOR: '2.39'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.95 --profile minimal
+          rustup override set 1.95
+      - name: Install cross compilation dependencies
+        run: |
+          rustup target add riscv64gc-unknown-linux-gnu
+          sudo dpkg --add-architecture riscv64
+          sudo bash packaging/linux/select-riscv64-mirrors.sh
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu libc6-dev-riscv64-cross libc6-dev:riscv64 qemu-user libxkbcommon-dev:riscv64 libwayland-dev:riscv64 libx11-dev:riscv64 libxrandr-dev:riscv64 libxi-dev:riscv64 libgl1-mesa-dev:riscv64 libasound2-dev:riscv64 pkg-config desktop-file-utils appstream
+      - name: Install verified nfpm
+        shell: bash
+        run: |
+          arch=$(dpkg --print-architecture)
+          case "$arch" in
+            amd64) sum=3f1cf344bd0b57373ca55636a78c08b0491f7293d609a456a9ac3b0b150fda97;;
+            arm64) sum=27419eb382695a7942be8ad52259f3ec1854fad001b3ae4baed34ce39a223b97;;
+            *) exit 1;;
+          esac
+          curl --proto '=https' --proto-redir '=https' -fL --retry 3 -o "$RUNNER_TEMP/nfpm.deb" "https://github.com/goreleaser/nfpm/releases/download/v2.47.0/nfpm_2.47.0_$arch.deb"
+          echo "$sum  $RUNNER_TEMP/nfpm.deb" | sha256sum -c -
+          sudo dpkg -i "$RUNNER_TEMP/nfpm.deb"
+      - name: Build packages
+        env:
+          CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER: riscv64-linux-gnu-gcc
+          PKG_CONFIG_SYSROOT_DIR: /
+          PKG_CONFIG_PATH: /usr/lib/riscv64-linux-gnu/pkgconfig:/usr/share/pkgconfig
+          PKG_CONFIG_ALLOW_CROSS: '1'
+          CROSS_ARCH: riscv64
+          CROSS_TARGET: riscv64gc-unknown-linux-gnu
+          CROSS_COMPILE: riscv64-linux-gnu-
+          EMULATOR: qemu-riscv64
+          QEMU_LD_PREFIX: /usr/riscv64-linux-gnu
+        run: bash packaging/linux/package.sh --formats "deb rpm tar"
+      - name: Checksums
+        run: |
+          cd dist/release
+          sha256sum -- *.deb *.rpm *.tar.gz > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: linux-riscv64-applications
           path: dist/release/*
           if-no-files-found: error
