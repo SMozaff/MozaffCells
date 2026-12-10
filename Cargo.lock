@@ -3938,7 +3938,7 @@ dependencies = [
  "mozaffcells-engine",
  "mozaffcells-mcp",
  "mozaffcells-sandbox",
- "quick-xml 0.42.0",
+ "quick-xml 0.41.0",
  "serde_json",
  "zip",
 ]
