@@ -1,54 +1,86 @@
-name: Release
+name: Build application artifacts
 
 on:
-  # A nightly dry run on main: every release build except macOS, nothing signed or released
-  # (craft-common-actions release.yml `dry-run`). Finds release-only breakage before release day.
-  schedule:
-    - cron: "56 1 * * *"
   push:
-    branches: [release]
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Version override for a test run, e.g. 0.2.0-rc.1 (empty: Cargo.toml)"
-        type: string
-        default: ""
-      dry-run:
-        description: "Build and check without releasing: no signing, no `release` environment, no macOS, no Flatpak OCI push, no draft"
-        type: boolean
-        default: false
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'packaging/**'
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
+  group: artifact-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  release:
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: SMozaff/craft-common-actions/.github/workflows/release.yml@main
+  packages:
+    uses: SMozaff/craft-common-actions/.github/workflows/release.yml@09aef925af3492a438c90c5659d451c17dc958e4
     with:
-      dry-run: ${{ github.event_name == 'schedule' || inputs.dry-run == true }}
+      dry-run: true
       app-name: mozaffcells
       app-title: MozaffCells
       craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
-      version: ${{ inputs.version }}
-    secrets:
-      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-      KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
-      APPLE_ID: ${{ secrets.APPLE_ID }}
-      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
-      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
-      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-      AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
-      AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
-      AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
-      AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
-      LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+      has-web: true
+      has-riscv64: true
+      has-freebsd: true
+      has-arch: true
+      publish: false
+
+  macos:
+    name: macOS ${{ matrix.arch }} installer and portable
+    runs-on: macos-15
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [aarch64, x86_64, universal]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch pinned font assets
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+      - name: Install Rust targets
+        run: |
+          rustup toolchain install 1.95 --profile minimal
+          rustup override set 1.95
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Compile
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: '1'
+        run: |
+          case "${{ matrix.arch }}" in
+            universal) targets=(aarch64-apple-darwin x86_64-apple-darwin);;
+            *) targets=("${{ matrix.arch }}-apple-darwin");;
+          esac
+          for target in "${targets[@]}"; do
+            cargo build --locked --release -p mozaffcells -p mozaffcells-cli --target "$target"
+          done
+      - name: Package without publishing credentials
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          MACOS_SIGN_IDENTITY: '-'
+        run: |
+          if [[ "${{ matrix.arch }}" == x86_64 && "$(uname -m)" == arm64 ]]; then
+            sudo softwareupdate --install-rosetta --agree-to-license
+          fi
+          bash packaging/macos/package.sh --arch "${{ matrix.arch }}" --skip-build
+          ditto -c -k --keepParent target/macos-package/MozaffCells.app "dist/release/mozaffcells-macos-${{ matrix.arch }}-portable.zip"
+          (cd dist/release && shasum -a 256 ./* > SHA256SUMS.txt.tmp && mv SHA256SUMS.txt.tmp SHA256SUMS.txt)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: macos-${{ matrix.arch }}-applications
+          path: dist/release/*
+          if-no-files-found: error
