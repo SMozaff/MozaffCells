@@ -2,6 +2,7 @@
 //! a desktop spreadsheet has on the Mac. Items run the same commands as the ribbon.
 
 use std::str::FromStr;
+use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};
 
 use mozaffcells_ui_egui::{OpenWindow, SheetApp};
@@ -272,10 +273,10 @@ impl NativeMenu {
         }
         let (tx, rx) = channel();
         let ctx = ctx.clone();
-        MenuEvent::set_event_handler(Some(move |e: MenuEvent| {
+        MenuEvent::set_event_handler(Some(Arc::new(move |e: MenuEvent| {
             let _ = tx.send(e);
             ctx.request_repaint();
-        }));
+        })));
         NativeMenu { _menu: menu, events: rx, theme_items, window_menu, window_items: Vec::new(), windows: Vec::new() }
     }
 

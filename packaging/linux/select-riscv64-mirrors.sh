@@ -21,7 +21,10 @@
 set -euo pipefail
 
 # cloud-init may still be about to write ubuntu.sources (and re-enable it); wait for it first.
-"$(dirname "${BASH_SOURCE[0]}")/../configure-apt-mirrors/wait-for-cloud-init.sh"
+helper="$(dirname "${BASH_SOURCE[0]}")/../configure-apt-mirrors/wait-for-cloud-init.sh"
+if [ -x "$helper" ]; then
+  "$helper"
+fi
 
 # CRAFT_APT_ROOT stands in for / in tests.
 root=${CRAFT_APT_ROOT:-}

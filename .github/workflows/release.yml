@@ -124,7 +124,9 @@ jobs:
         shell: bash
         run: |
           cd dist/release
-          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          tmp=$(mktemp)
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > "$tmp"
+          mv "$tmp" SHA256SUMS.txt
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: linux-${{ matrix.arch }}-applications
@@ -133,7 +135,7 @@ jobs:
 
       - name: Build Flatpak
         run: |
-          sudo apt-get install -y flatpak flatpak-builder librsvg2-common
+          sudo apt-get install -y flatpak flatpak-builder librsvg2-common appstream-compose
           bash packaging/linux/flatpak-bundle.sh --no-test
           (cd dist/release && sha256sum -- *.flatpak > SHA256SUMS-flatpak.txt)
       - uses: actions/upload-artifact@v7.0.2
@@ -166,7 +168,9 @@ jobs:
         shell: bash
         run: |
           cd dist/release
-          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          tmp=$(mktemp)
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > "$tmp"
+          mv "$tmp" SHA256SUMS.txt
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: web-application
@@ -341,7 +345,7 @@ jobs:
       # Keep this step identical to the one in freebsd.yml; tests/test_freebsd.py checks it.
       - name: Set up the aarch64 cross toolchain
         if: matrix.arch == 'aarch64'
-        shell: freebsd {0}
+        shell: 'freebsd {0}'
         run: |
           set -eu
           # Stable Rust, no -Zbuild-std: the aarch64 standard library is copied from FreeBSD's
@@ -451,7 +455,7 @@ jobs:
           fi
           rustc --print target-libdir --target "$target"
       - name: Compile and package
-        shell: freebsd {0}
+        shell: 'freebsd {0}'
         timeout-minutes: 260
         run: |
           set -eu
