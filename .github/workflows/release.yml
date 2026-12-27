@@ -289,7 +289,7 @@ jobs:
           printf 'Host *\n  LogLevel ERROR\n' >> ~/.ssh/config
           chmod 600 ~/.ssh/config
       - name: Start the FreeBSD VM
-        uses: step-security/freebsd-vm@a2f5754275f7b0d5cea7f2762c9960727950f128 # v1.5.9
+        uses: step-security/freebsd-vm@cfe1b592ca3f249ca75921abbe711d5dde670427 # v1.6.1
         with:
           release: '15.1'
           # Always an x86_64 guest, which KVM accelerates: aarch64 is cross-compiled in it,
