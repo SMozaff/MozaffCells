@@ -1,40 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- shared-mime-info for the formats MozaffCells opens. Every type below already ships with
-     shared-mime-info on current distros; these entries only make sure the glob is known on
-     minimal systems. The system's own definitions win where they exist. -->
+<!-- shared-mime-info for formats MozaffCells opens. The icon name for a system MIME type is
+     derived from the MIME type by shared-mime-info; <icon> is only honored in user overrides.
+     These entries provide glob recognition on minimal systems. Existing system definitions win. -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
     <comment>Office Open XML workbook</comment>
-    <icon name="application-vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
     <sub-class-of type="application/zip"/>
     <glob pattern="*.xlsx"/>
   </mime-type>
   <mime-type type="application/vnd.ms-excel.sheet.macroEnabled.12">
     <comment>Office Open XML macro-enabled workbook</comment>
-    <icon name="application-vnd.ms-excel.sheet.macroenabled.12"/>
     <sub-class-of type="application/zip"/>
     <glob pattern="*.xlsm"/>
   </mime-type>
   <mime-type type="application/vnd.ms-excel.sheet.binary.macroEnabled.12">
     <comment>Excel binary workbook</comment>
-    <icon name="application-vnd.ms-excel.sheet.binary.macroenabled.12"/>
     <glob pattern="*.xlsb"/>
   </mime-type>
   <mime-type type="application/vnd.oasis.opendocument.spreadsheet">
     <comment>OpenDocument spreadsheet</comment>
-    <icon name="application-vnd.oasis.opendocument.spreadsheet"/>
     <sub-class-of type="application/zip"/>
     <glob pattern="*.ods"/>
   </mime-type>
   <mime-type type="text/csv">
     <comment>CSV document</comment>
-    <icon name="text-csv"/>
     <sub-class-of type="text/plain"/>
     <glob pattern="*.csv"/>
   </mime-type>
   <mime-type type="text/tab-separated-values">
     <comment>TSV document</comment>
-    <icon name="text-tab-separated-values"/>
     <sub-class-of type="text/plain"/>
     <glob pattern="*.tsv"/>
   </mime-type>
