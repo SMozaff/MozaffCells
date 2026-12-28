@@ -226,11 +226,9 @@ if has deb || has rpm; then
   [[ -e "$NFPM_STAGE/usr/lib/mozaffcells-nightly/mozaffcells" ]] || DROP_LIB_ENTRY='\|^  - src: \${STAGE}/usr/lib/mozaffcells-nightly/mozaffcells|,+2d;'
   # shellcheck disable=SC2016
   sed "${DROP_LIB_ENTRY}s|\${STAGE}|$NFPM_STAGE|g;s|\${NFPM_BIN}|$NFPM_BIN|g;s|\${NFPM_CLI}|$NFPM_CLI|g" "$HERE/nfpm.yaml" >"$WORK/nfpm.yaml"
-  # Keep the application-specific OOXML workbook icons in distro packages. The standard
-  # XLSX/XLSM/XLSB MIME icon filenames are not supplied by Debian's shared-mime-info package
-  # on supported Debian releases, so these can be installed without taking ownership of
-  # another package's files. ODS and plain-text CSV/TSV icons are intentionally omitted here:
-  # distro office/icon-theme packages may already own those standard names. AppImage and tar
+  # Keep the three OOXML workbook icons in distro packages. ODS and plain-text CSV/TSV icons
+  # are intentionally omitted because distro office/icon-theme packages may already own
+  # those standard names. AppImage and tar
   # builds retain the complete icon set from $STAGE.
   #
   # Work on a temporary copy so the shared stage remains complete for AppImage/tar packaging.
@@ -240,13 +238,13 @@ if has deb || has rpm; then
     MIME_KEEP="$WORK/hicolor-keep"
     rm -rf "$MIME_KEEP"
     cp -R "$HICOLOR_ROOT" "$MIME_KEEP"
-    find "$HICOLOR_ROOT" -path '*/mimetypes/*' -type f \\
-      ! -name 'application-vnd.openxmlformats-officedocument.spreadsheetml.sheet.png' \\
-      ! -name 'application-vnd.openxmlformats-officedocument.spreadsheetml.sheet.svg' \\
-      ! -name 'application-vnd.ms-excel.sheet.macroenabled.12.png' \\
-      ! -name 'application-vnd.ms-excel.sheet.macroenabled.12.svg' \\
-      ! -name 'application-vnd.ms-excel.sheet.binary.macroenabled.12.png' \\
-      ! -name 'application-vnd.ms-excel.sheet.binary.macroenabled.12.svg' \\
+    find "$HICOLOR_ROOT" -path '*/mimetypes/*' -type f \
+      ! -name 'application-vnd.openxmlformats-officedocument.spreadsheetml.sheet.png' \
+      ! -name 'application-vnd.openxmlformats-officedocument.spreadsheetml.sheet.svg' \
+      ! -name 'application-vnd.ms-excel.sheet.macroenabled.12.png' \
+      ! -name 'application-vnd.ms-excel.sheet.macroenabled.12.svg' \
+      ! -name 'application-vnd.ms-excel.sheet.binary.macroenabled.12.png' \
+      ! -name 'application-vnd.ms-excel.sheet.binary.macroenabled.12.svg' \
       -delete
     find "$HICOLOR_ROOT" -name mimetypes -type d -empty -delete
   fi
