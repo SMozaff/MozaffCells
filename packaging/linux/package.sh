@@ -226,19 +226,29 @@ if has deb || has rpm; then
   [[ -e "$NFPM_STAGE/usr/lib/mozaffcells-nightly/mozaffcells" ]] || DROP_LIB_ENTRY='\|^  - src: \${STAGE}/usr/lib/mozaffcells-nightly/mozaffcells|,+2d;'
   # shellcheck disable=SC2016
   sed "${DROP_LIB_ENTRY}s|\${STAGE}|$NFPM_STAGE|g;s|\${NFPM_BIN}|$NFPM_BIN|g;s|\${NFPM_CLI}|$NFPM_CLI|g" "$HERE/nfpm.yaml" >"$WORK/nfpm.yaml"
-  # Shared MIME-type icons in hicolor/mimetypes are already shipped by shared-mime-info or an
-  # installed package; shipping over them breaks installation (dpkg: trying to overwrite
-  # '.../mimetypes/<type>.png', which is also in package <other>). Keep MozaffCells' app icon but
-  # drop hicolor/mimetypes just for .deb/.rpm. $STAGE also feeds tarball/AppImage/Flatpak, which
-  # don't collide, so restore it afterwards. Nightly has already stripped hicolor.
+  # Keep the application-specific OOXML workbook icons in distro packages. The standard
+  # XLSX/XLSM/XLSB MIME icon filenames are not supplied by Debian's shared-mime-info package
+  # on supported Debian releases, so these can be installed without taking ownership of
+  # another package's files. ODS and plain-text CSV/TSV icons are intentionally omitted here:
+  # distro office/icon-theme packages may already own those standard names. AppImage and tar
+  # builds retain the complete icon set from $STAGE.
+  #
+  # Work on a temporary copy so the shared stage remains complete for AppImage/tar packaging.
   HICOLOR_ROOT="$STAGE/usr/share/icons/hicolor"
   MIME_KEEP=""
   if [[ "$IS_NIGHTLY" != 1 && -d "$HICOLOR_ROOT" ]]; then
     MIME_KEEP="$WORK/hicolor-keep"
     rm -rf "$MIME_KEEP"
     cp -R "$HICOLOR_ROOT" "$MIME_KEEP"
-    find "$HICOLOR_ROOT" -path '*/mimetypes/*' -type f -delete 2>/dev/null || true
-    find "$HICOLOR_ROOT" -name mimetypes -type d -empty -delete 2>/dev/null || true
+    find "$HICOLOR_ROOT" -path '*/mimetypes/*' -type f \\
+      ! -name 'application-vnd.openxmlformats-officedocument.spreadsheetml.sheet.png' \\
+      ! -name 'application-vnd.openxmlformats-officedocument.spreadsheetml.sheet.svg' \\
+      ! -name 'application-vnd.ms-excel.sheet.macroenabled.12.png' \\
+      ! -name 'application-vnd.ms-excel.sheet.macroenabled.12.svg' \\
+      ! -name 'application-vnd.ms-excel.sheet.binary.macroenabled.12.png' \\
+      ! -name 'application-vnd.ms-excel.sheet.binary.macroenabled.12.svg' \\
+      -delete
+    find "$HICOLOR_ROOT" -name mimetypes -type d -empty -delete
   fi
   for fmt in deb rpm; do
     if has "$fmt"; then (cd "$ROOT" && nfpm package -f "$WORK/nfpm.yaml" -p "$fmt" -t "$DIST/$BASENAME.$fmt"); fi
