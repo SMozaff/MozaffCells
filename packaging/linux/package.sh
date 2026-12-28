@@ -228,8 +228,7 @@ if has deb || has rpm; then
   sed "${DROP_LIB_ENTRY}s|\${STAGE}|$NFPM_STAGE|g;s|\${NFPM_BIN}|$NFPM_BIN|g;s|\${NFPM_CLI}|$NFPM_CLI|g" "$HERE/nfpm.yaml" >"$WORK/nfpm.yaml"
   # Keep the three OOXML workbook icons in distro packages. ODS and plain-text CSV/TSV icons
   # are intentionally omitted because distro office/icon-theme packages may already own
-  # those standard names. AppImage and tar
-  # builds retain the complete icon set from $STAGE.
+  # those standard names. AppImage and tar builds retain the complete icon set from $STAGE.
   #
   # Work on a temporary copy so the shared stage remains complete for AppImage/tar packaging.
   HICOLOR_ROOT="$STAGE/usr/share/icons/hicolor"
