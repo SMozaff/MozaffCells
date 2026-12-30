@@ -304,6 +304,43 @@ class StagedFormats(unittest.TestCase):
         self.assertIn("bin/mozaffcells", names)
         self.assertNotIn("bin/mozaffcells-nightly", names)
 
+    def test_stable_workbook_icons_are_app_owned_and_registered(self):
+        work = self.stage()
+        share = work / "root/usr/share"
+        icon_name = "io.github.smozaff.mozaffcells.workbook"
+        paths = list((share / "icons/hicolor").glob("*/mimetypes/*"))
+        self.assertTrue(paths, "workbook icon assets must reach the package")
+        self.assertTrue(all(p.stem == icon_name for p in paths), paths)
+        self.assertTrue(any(p.suffix == ".svg" for p in paths))
+        self.assertTrue(any(p.suffix == ".png" for p in paths))
+        mime = share / "mime"
+        import xml.etree.ElementTree as ET
+        ns = {"m": "http://www.freedesktop.org/standards/shared-mime-info"}
+        types = ET.parse(mime / "packages/io.github.smozaff.mozaffcells.xml").findall("m:mime-type", ns)
+        desktop = (share / "applications/io.github.smozaff.mozaffcells.desktop").read_text()
+        advertised = set(next(line for line in desktop.splitlines() if line.startswith("MimeType="))
+                         .removeprefix("MimeType=").strip(";").split(";"))
+        self.assertEqual({t.attrib["type"] for t in types}, advertised)
+        for t in types:
+            self.assertEqual(t.find("m:icon", ns).attrib["name"], icon_name)
+        # Exercise the generated shared-mime-info database, not just the XML.
+        stock = Path("/usr/share/mime/packages/freedesktop.org.xml")
+        if shutil.which("update-mime-database") and stock.is_file():
+            shutil.copy2(stock, mime / "packages/freedesktop.org.xml")
+            env = dict(self.env, XDG_DATA_HOME=str(self.root / "user-data"), XDG_DATA_DIRS=str(share))
+            run(["update-mime-database", str(mime)], cwd=self.root, env=env)
+            icons = dict(line.split(":", 1) for line in (mime / "icons").read_text().splitlines())
+            for mime_type in advertised:
+                self.assertEqual(icons[mime_type], icon_name)
+
+    def test_nightly_does_not_register_stable_workbook_icons(self):
+        work = self.nightly()
+        share = work / "root/usr/share"
+        self.assertFalse(list((share / "icons/hicolor").glob("*/mimetypes/*")))
+        xml = (share / "mime/packages/io.github.smozaff.mozaffcells.xml").read_text()
+        self.assertNotIn("<icon name=", xml)
+        self.assertFalse((work / "nfpm-root/usr/share/mime").exists())
+
     def test_nightly_appimage_runs_its_launcher_as_apprun(self):
         tool = self.stubs / "appimagetool"
         tool.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\" >\"$STUB_NFPM_DIR/appimagetool.argv\"\n")

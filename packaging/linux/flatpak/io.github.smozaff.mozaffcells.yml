@@ -103,7 +103,7 @@ modules:
       - install -Dm755 target/release/mozaffcells-cli /app/bin/mozaffcells-cli
       - install -Dm644 packaging/linux/io.github.smozaff.mozaffcells.desktop /app/share/applications/io.github.smozaff.mozaffcells.desktop
       - install -Dm644 packaging/linux/io.github.smozaff.mozaffcells.mime.xml /app/share/mime/packages/io.github.smozaff.mozaffcells.xml
-      - mkdir -p /app/share/icons && cp -R assets/app-icon/hicolor /app/share/icons/
+      - bash packaging/linux/stage-mime-icons.sh assets/app-icon/hicolor /app/share/icons/hicolor io.github.smozaff.mozaffcells.workbook
       - install -Dm644 NOTICE /app/share/doc/mozaffcells/NOTICE
       - install -Dm644 ATTRIBUTION.md /app/share/doc/mozaffcells/ATTRIBUTION.md
       - >-
