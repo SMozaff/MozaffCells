@@ -91,8 +91,14 @@ install -Dm644 "$HERE/$APP_ID.mime.xml" "$STAGE/usr/share/mime/packages/$APP_ID.
 mkdir -p "$STAGE/usr/share/metainfo"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$MOZAFFCELLS_BUILD_DATE/g" \
   "$HERE/$APP_ID.metainfo.xml.in" >"$STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
-mkdir -p "$STAGE/usr/share/icons"
-cp -R "$ROOT/assets/app-icon/hicolor" "$STAGE/usr/share/icons/"
+# Keep only an app-owned icon name; never claim shared MIME paths.
+MIME_KEEP="$APP_ID.workbook"
+bash "$HERE/stage-mime-icons.sh" "$ROOT/assets/app-icon/hicolor" "$STAGE/usr/share/icons/hicolor" "$MIME_KEEP"
+if [[ "$IS_NIGHTLY" = 1 ]]; then
+  # Nightly must not change the stable installation's document icon registrations.
+  sed -i '/<icon name=/d' "$STAGE/usr/share/mime/packages/$APP_ID.xml"
+  find "$STAGE/usr/share/icons/hicolor" -type d -name mimetypes -exec rm -rf {} +
+fi
 mkdir -p "$STAGE/usr/share/doc/mozaffcells"
 copy_docs "$STAGE/usr/share/doc/mozaffcells"
 
@@ -226,34 +232,9 @@ if has deb || has rpm; then
   [[ -e "$NFPM_STAGE/usr/lib/mozaffcells-nightly/mozaffcells" ]] || DROP_LIB_ENTRY='\|^  - src: \${STAGE}/usr/lib/mozaffcells-nightly/mozaffcells|,+2d;'
   # shellcheck disable=SC2016
   sed "${DROP_LIB_ENTRY}s|\${STAGE}|$NFPM_STAGE|g;s|\${NFPM_BIN}|$NFPM_BIN|g;s|\${NFPM_CLI}|$NFPM_CLI|g" "$HERE/nfpm.yaml" >"$WORK/nfpm.yaml"
-  # Keep the three OOXML workbook icons in distro packages. ODS and plain-text CSV/TSV icons
-  # are intentionally omitted because distro office/icon-theme packages may already own
-  # those standard names. AppImage and tar builds retain the complete icon set from $STAGE.
-  #
-  # Work on a temporary copy so the shared stage remains complete for AppImage/tar packaging.
-  HICOLOR_ROOT="$STAGE/usr/share/icons/hicolor"
-  MIME_KEEP=""
-  if [[ "$IS_NIGHTLY" != 1 && -d "$HICOLOR_ROOT" ]]; then
-    MIME_KEEP="$WORK/hicolor-keep"
-    rm -rf "$MIME_KEEP"
-    cp -R "$HICOLOR_ROOT" "$MIME_KEEP"
-    find "$HICOLOR_ROOT" -path '*/mimetypes/*' -type f \
-      ! -name 'application-vnd.openxmlformats-officedocument.spreadsheetml.sheet.png' \
-      ! -name 'application-vnd.openxmlformats-officedocument.spreadsheetml.sheet.svg' \
-      ! -name 'application-vnd.ms-excel.sheet.macroenabled.12.png' \
-      ! -name 'application-vnd.ms-excel.sheet.macroenabled.12.svg' \
-      ! -name 'application-vnd.ms-excel.sheet.binary.macroenabled.12.png' \
-      ! -name 'application-vnd.ms-excel.sheet.binary.macroenabled.12.svg' \
-      -delete
-    find "$HICOLOR_ROOT" -name mimetypes -type d -empty -delete
-  fi
   for fmt in deb rpm; do
     if has "$fmt"; then (cd "$ROOT" && nfpm package -f "$WORK/nfpm.yaml" -p "$fmt" -t "$DIST/$BASENAME.$fmt"); fi
   done
-  if [[ -n "$MIME_KEEP" ]]; then
-    rm -rf "$HICOLOR_ROOT"
-    cp -R "$MIME_KEEP" "$HICOLOR_ROOT"
-  fi
 fi
 
 # ---- AppImage -----------------------------------------------------------------------------------

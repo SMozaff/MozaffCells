@@ -1,33 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- shared-mime-info for formats MozaffCells opens. The icon name for a system MIME type is
-     derived from the MIME type by shared-mime-info; <icon> is only honored in user overrides.
-     These entries provide glob recognition on minimal systems. Existing system definitions win. -->
+<!-- Explicit icon names are consumed by the shared MIME database and Qt/GIO.
+     These are deliberately global document icons for the formats MozaffCells opens,
+     independent of default application associations. Use an app-owned icon name
+     instead of replacing another application's or desktop theme's files. -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    <icon name="io.github.smozaff.mozaffcells.workbook"/>
     <comment>Office Open XML workbook</comment>
     <sub-class-of type="application/zip"/>
     <glob pattern="*.xlsx"/>
   </mime-type>
   <mime-type type="application/vnd.ms-excel.sheet.macroEnabled.12">
+    <icon name="io.github.smozaff.mozaffcells.workbook"/>
     <comment>Office Open XML macro-enabled workbook</comment>
     <sub-class-of type="application/zip"/>
     <glob pattern="*.xlsm"/>
   </mime-type>
   <mime-type type="application/vnd.ms-excel.sheet.binary.macroEnabled.12">
+    <icon name="io.github.smozaff.mozaffcells.workbook"/>
     <comment>Excel binary workbook</comment>
     <glob pattern="*.xlsb"/>
   </mime-type>
   <mime-type type="application/vnd.oasis.opendocument.spreadsheet">
+    <icon name="io.github.smozaff.mozaffcells.workbook"/>
     <comment>OpenDocument spreadsheet</comment>
     <sub-class-of type="application/zip"/>
     <glob pattern="*.ods"/>
   </mime-type>
   <mime-type type="text/csv">
+    <icon name="io.github.smozaff.mozaffcells.workbook"/>
     <comment>CSV document</comment>
     <sub-class-of type="text/plain"/>
     <glob pattern="*.csv"/>
   </mime-type>
   <mime-type type="text/tab-separated-values">
+    <icon name="io.github.smozaff.mozaffcells.workbook"/>
     <comment>TSV document</comment>
     <sub-class-of type="text/plain"/>
     <glob pattern="*.tsv"/>
